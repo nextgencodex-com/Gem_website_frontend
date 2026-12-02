@@ -168,81 +168,95 @@ const Popular = () => {
   };
 
   return (
-    <div className="min-h-screen bg-black">
+    <div className="min-h-screen bg-black text-[#f7f3eb] relative">
       {/* Subtle background pattern */}
       <div
         className="fixed inset-0 opacity-10 pointer-events-none"
         style={{
-          backgroundImage: `radial-gradient(rgba(255,255,255,0.3) 1px, transparent 1px)`,
+          backgroundImage: `radial-gradient(rgba(229,199,137,0.3) 1px, transparent 1px)`,
           backgroundSize: "50px 50px",
         }}
       />
 
-      {/* Page Header - This is already responsive */}
-      <div className="relative z-10 pt-12 pb-8">
+      {/* Page Header */}
+      <div className="relative z-10 pt-12 pb-8 border-b border-[#e5c789]/15">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h1 className="font-serif text-4xl md:text-5xl text-white font-bold mb-4 relative inline-block">
-            Most Popular Items
-            <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 w-20 h-0.5 bg-white/30" />
+          <p className="text-[#e5c789]/85 text-xs tracking-[0.35em] uppercase font-medium mb-3">
+            Signature Selection
+          </p>
+          <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl text-[#f7f3eb] font-bold">
+            Most Popular <span className="text-[#e5c789]">Items</span>
           </h1>
-          <p className="text-gray-400 text-lg max-w-3xl mx-auto mt-8">
+          <div className="w-20 h-0.5 bg-[#e5c789]/70 mx-auto mt-4" />
+          <p className="text-[#c9c4ba] text-base md:text-lg max-w-3xl mx-auto mt-6 leading-relaxed">
             Discover our most loved and bestselling jewelry pieces, handpicked by customers like you
           </p>
         </div>
       </div>
 
       {/* ========== DESKTOP VIEW CODE ========== */}
-      <div className="hidden lg:block">
-        <section className="py-8 pb-20">
+      <div className="hidden lg:block relative z-10">
+        <section className="py-12 pb-24">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-4 gap-8 md:gap-10">
+            <div className="grid grid-cols-4 gap-8">
               {sortedItems.map((item) => (
                 <div
                   key={item.id}
-                  className="group cursor-pointer text-center"
+                  className="group cursor-pointer rounded-2xl bg-[#0b0b0d] border border-[#e5c789]/15 hover:border-[#e5c789]/50 overflow-hidden transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_12px_30px_-10px_rgba(229,199,137,0.18)] flex flex-col"
                   onClick={() => handleViewDetails(item)}
                 >
                   {/* Image Container */}
-                  <div className="relative aspect-square w-full overflow-hidden rounded-xl shadow-lg transition-all duration-300 group-hover:shadow-2xl mb-6">
+                  <div className="relative aspect-square w-full overflow-hidden bg-[#141311]">
                     <img
                       src={item.image}
                       alt={item.title}
-                      className="absolute inset-0 w-full h-full object-cover transform group-hover:scale-110 transition duration-500"
+                      className="absolute inset-0 w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-500"
                     />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#0b0b0d] via-transparent to-transparent opacity-60 pointer-events-none" />
                   </div>
 
-                  {/* Title Below Image */}
-                  <h3 className="font-serif text-xl text-white font-bold mb-2 group-hover:text-white/80 transition-colors duration-300">
-                    {item.title}
-                  </h3>
+                  {/* Card Content */}
+                  <div className="p-5 text-center flex-1 flex flex-col justify-between items-center">
+                    <h3 className="font-serif text-lg text-[#f7f3eb] font-semibold mb-3 group-hover:text-[#e5c789] transition-colors duration-300 leading-snug">
+                      {item.title}
+                    </h3>
 
-                  {/* View Details Button */}
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleViewDetails(item);
-                    }}
-                    className="text-white/60 hover:text-white font-medium text-base transition-colors duration-300 flex items-center justify-center mx-auto gap-1"
-                  >
-                    <span>View Details</span>
-                    <svg
-                      className="w-4 h-4 transform group-hover:translate-x-1 transition-transform"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
+                    {/* View Details Button */}
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleViewDetails(item);
+                      }}
+                      className="cursor-pointer mt-1 px-5 py-2 rounded-full border border-[#e5c789]/35 bg-[#e5c789]/5 text-[#e5c789] group-hover:bg-[#e5c789] group-hover:text-black group-hover:border-[#e5c789] font-semibold text-xs tracking-widest uppercase transition-all duration-300 flex items-center justify-center gap-2 group-hover:shadow-[0_0_20px_rgba(229,199,137,0.25)] whitespace-nowrap"
                     >
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                    </svg>
-                  </button>
+                      <span>View Details</span>
+                      <svg
+                        className="w-3.5 h-3.5 shrink-0 transform group-hover:translate-x-1 transition-transform duration-300"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth="2"
+                          d="M14 5l7 7m0 0l-7 7m7-7H3"
+                        />
+                      </svg>
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>
 
             {/* Empty State */}
             {sortedItems.length === 0 && (
-              <div className="text-center py-16">
-                <p className="text-gray-400 text-lg">No items found in this category.</p>
-                <button onClick={() => setSelectedCategory("All")} className="mt-4 text-white/60 hover:text-white underline underline-offset-4">
+              <div className="text-center py-20 bg-[#0b0b0d] rounded-2xl border border-[#e5c789]/15 p-8 max-w-md mx-auto">
+                <p className="text-[#c9c4ba] text-base mb-4">No items found in this category.</p>
+                <button
+                  onClick={() => setSelectedCategory("All")}
+                  className="cursor-pointer px-6 py-2 rounded-full border border-[#e5c789]/35 bg-[#e5c789]/5 text-[#e5c789] hover:bg-[#e5c789] hover:text-black font-semibold text-xs uppercase tracking-wider transition-all duration-300"
+                >
                   View all items
                 </button>
               </div>
@@ -252,57 +266,70 @@ const Popular = () => {
       </div>
 
       {/* ========== MOBILE VIEW CODE ========== */}
-      <div className="block lg:hidden">
-        <section className="py-6 pb-16">
+      <div className="block lg:hidden relative z-10">
+        <section className="py-8 pb-20">
           <div className="max-w-7xl mx-auto px-4">
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-2 gap-4 sm:gap-6">
               {sortedItems.map((item) => (
                 <div
                   key={item.id}
-                  className="group cursor-pointer text-center"
+                  className="group cursor-pointer rounded-xl sm:rounded-2xl bg-[#0b0b0d] border border-[#e5c789]/15 hover:border-[#e5c789]/50 overflow-hidden transition-all duration-300 active:scale-[0.98] flex flex-col"
                   onClick={() => handleViewDetails(item)}
                 >
                   {/* Image Container - Mobile */}
-                  <div className="relative aspect-square w-full overflow-hidden rounded-lg shadow-lg transition-all duration-300 group-hover:shadow-xl mb-3">
+                  <div className="relative aspect-square w-full overflow-hidden bg-[#141311]">
                     <img
                       src={item.image}
                       alt={item.title}
-                      className="absolute inset-0 w-full h-full object-cover transform group-hover:scale-110 transition duration-500"
+                      className="absolute inset-0 w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-500"
                     />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#0b0b0d] via-transparent to-transparent opacity-60 pointer-events-none" />
                   </div>
 
-                  {/* Title Below Image - Mobile */}
-                  <h3 className="font-serif text-sm text-white font-bold mb-2 line-clamp-2 px-1">
-                    {item.title}
-                  </h3>
+                  {/* Card Content - Mobile */}
+                  <div className="p-3.5 sm:p-5 text-center flex-1 flex flex-col justify-between items-center">
+                    <h3 className="font-serif text-sm sm:text-base text-[#f7f3eb] font-semibold mb-3 group-hover:text-[#e5c789] transition-colors duration-300 line-clamp-2 px-1 leading-snug">
+                      {item.title}
+                    </h3>
 
-                  {/* View Details Button - Mobile */}
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleViewDetails(item);
-                    }}
-                    className="text-white/60 hover:text-white font-medium text-xs transition-colors duration-300 flex items-center justify-center mx-auto gap-1"
-                  >
-                    <span>View</span>
-                    <svg
-                      className="w-3 h-3 transform group-hover:translate-x-1 transition-transform"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
+                    {/* View Details Button - Mobile */}
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleViewDetails(item);
+                      }}
+                      className="cursor-pointer px-4 py-1.5 sm:px-5 sm:py-2 rounded-full border border-[#e5c789]/35 bg-[#e5c789]/5 text-[#e5c789] group-hover:bg-[#e5c789] group-hover:text-black group-hover:border-[#e5c789] font-semibold text-[10px] sm:text-xs tracking-wider uppercase transition-all duration-300 flex items-center justify-center gap-1.5 whitespace-nowrap max-w-full"
                     >
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                    </svg>
-                  </button>
+                      <span>
+                        View <span className="hidden sm:inline">Details</span>
+                      </span>
+                      <svg
+                        className="w-3 h-3 shrink-0 transform group-hover:translate-x-1 transition-transform duration-300"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth="2"
+                          d="M14 5l7 7m0 0l-7 7m7-7H3"
+                        />
+                      </svg>
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>
 
             {/* Empty State - Mobile */}
             {sortedItems.length === 0 && (
-              <div className="text-center py-12">
-                <p className="text-gray-400 text-base">No items found in this category.</p>
-                <button onClick={() => setSelectedCategory("All")} className="mt-3 text-white/60 hover:text-white text-sm underline underline-offset-4">
+              <div className="text-center py-12 bg-[#0b0b0d] rounded-xl border border-[#e5c789]/15 p-6 max-w-sm mx-auto">
+                <p className="text-[#c9c4ba] text-sm mb-4">No items found in this category.</p>
+                <button
+                  onClick={() => setSelectedCategory("All")}
+                  className="cursor-pointer px-5 py-2 rounded-full border border-[#e5c789]/35 bg-[#e5c789]/5 text-[#e5c789] hover:bg-[#e5c789] hover:text-black font-semibold text-xs uppercase tracking-wider transition-all duration-300"
+                >
                   View all items
                 </button>
               </div>

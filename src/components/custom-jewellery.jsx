@@ -695,535 +695,633 @@ export default function CustomJewelleryPage(props) {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 py-10 px-4 flex flex-col items-center font-serif">
-      <div className="max-w-2xl w-full bg-white rounded-xl shadow-lg p-8 relative">
-        {/* Close Button */}
-        <button
-          className="absolute top-4 right-4 text-gray-500 hover:text-gray-700 text-2xl font-bold transition-colors duration-200"
-          onClick={handleCloseAndRefresh}
-          title="Close and Refresh"
-        >
-          
-        </button>
-        <h1 className="text-3xl text-[#bf9b30] font-bold mb-6 text-center">
-          Create Your Custom Jewellery
-        </h1>
-        {/* Jewelry Details (inside card, above the button) */}
-        <div className="flex flex-col items-center mb-6">
-          {image && (
-            <img
-              src={image}
-              alt={name}
-              className="w-32 h-32 object-cover rounded mb-2"
-            />
-          )}
-          <h2 className="text-xl font-semibold mb-2">Selected {category}</h2>
-          <button
-            className="w-80 bg-[#bf9b30]  text-white font-medium py-1 px-1 rounded-full transition-colors duration-300"
-            onClick={() => {
-              window.sessionStorage.setItem("returnToGemModal", "1");
-              navigate("/gem-collection");
-            }}
-          >
-            Customize Gem for Jeweller
-          </button>
+    <div className="min-h-screen bg-black text-[#f7f3eb] py-10 px-4 sm:px-6 lg:px-8 relative">
+      {/* Subtle background pattern - Champagne Gold dots */}
+      <div
+        className="fixed inset-0 opacity-10 pointer-events-none"
+        style={{
+          backgroundImage: `radial-gradient(rgba(229,199,137,0.3) 1px, transparent 1px)`,
+          backgroundSize: "50px 50px",
+        }}
+      />
+
+      <div className="max-w-7xl mx-auto relative z-10">
+        {/* Page Header */}
+        <div className="text-center mb-10 md:mb-12">
+          <p className="text-[#e5c789]/85 text-xs tracking-[0.35em] uppercase font-medium mb-2">
+            Bespoke Studio
+          </p>
+          <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl text-[#f7f3eb] font-bold">
+            Create Your <span className="text-[#e5c789]">Custom Jewellery</span>
+          </h1>
+          <div className="w-20 h-0.5 bg-[#e5c789]/70 mx-auto mt-4" />
         </div>
-        {/* Jewelry Customization Section */}
-        <div className="mb-6 p-6 bg-gradient-to-br from-gray-50 to-white rounded-lg border border-gray-200">
-          <h3 className="text-lg text-[#bf9b30] text-center font-bold mb-6">
-            {category} Customization
-          </h3>
-          {/* Style Selection */}
-          <div className="mb-4">
-            <label className="block text-sm font-medium mb-2">
-              {category} Style
-            </label>
-            {["Rings", "Necklace", "Bracelet", "Earings"].includes(category) ? (
-              <>
-                <select
-                  className="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#bf9b30] focus:border-transparent"
-                  value={getCurrentStyleValue()}
-                  onChange={(e) => setStyleValue(e.target.value)}
+
+        {/* ================= 2-COLUMN STUDIO LAYOUT ================= */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          
+          {/* LEFT COLUMN: Customization Controls & Custom Upload (7 Cols) */}
+          <div className="lg:col-span-7 space-y-6">
+            
+            {/* 1. Selected Base Jewellery & Gemstone CTA */}
+            <div className="bg-[#0b0b0d] rounded-2xl border border-[#e5c789]/20 p-6 sm:p-7 shadow-2xl flex flex-col sm:flex-row items-center gap-6">
+              {image && (
+                <div className="relative w-28 h-28 sm:w-32 sm:h-32 rounded-2xl overflow-hidden border border-[#e5c789]/30 bg-black shadow-xl shrink-0">
+                  <img
+                    src={image}
+                    alt={name}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+              )}
+
+              <div className="flex-1 text-center sm:text-left space-y-3">
+                <div>
+                  <p className="text-[11px] uppercase tracking-[0.25em] text-[#8a857d] font-medium">
+                    Base Selection
+                  </p>
+                  <h2 className="font-serif text-2xl text-[#f7f3eb] font-semibold">
+                    Selected <span className="text-[#e5c789]">{category}</span>
+                  </h2>
+                </div>
+
+                <button
+                  type="button"
+                  className="cursor-pointer w-full sm:w-auto px-6 py-3 bg-[#e5c789] hover:bg-[#d8b772] text-black font-semibold text-xs tracking-widest uppercase rounded-full transition-all duration-300 shadow-lg hover:shadow-[0_0_20px_rgba(229,199,137,0.3)] hover:scale-[1.02] active:scale-[0.98]"
+                  onClick={() => setShowGemModal(true)}
                 >
-                  <option value="">Select {category} Style</option>
-                  {getStyleOptions().map((style) => (
-                    <option key={style} value={style}>
-                      {style}
+                  ✦ Customize Gem for Jewellery
+                </button>
+              </div>
+            </div>
+
+            {/* 2. Jewelry Customization Form Card */}
+            <div className="bg-[#0b0b0d] rounded-2xl border border-[#e5c789]/20 p-6 sm:p-8 shadow-2xl space-y-6">
+              <div className="border-b border-[#e5c789]/15 pb-4 flex items-center justify-between">
+                <h3 className="font-serif text-xl sm:text-2xl text-[#f7f3eb] font-bold">
+                  {category} <span className="text-[#e5c789]">Customization</span>
+                </h3>
+                <span className="text-[10px] uppercase tracking-widest text-[#e5c789] bg-[#e5c789]/10 border border-[#e5c789]/25 px-3 py-1 rounded-full">
+                  Specifications
+                </span>
+              </div>
+
+              {/* Style Selection */}
+              <div className="space-y-3">
+                <label className="block text-xs uppercase tracking-wider font-medium text-[#c9c4ba]">
+                  {category} Style
+                </label>
+                {["Rings", "Necklace", "Bracelet", "Earings"].includes(category) ? (
+                  <>
+                    <select
+                      className="cursor-pointer w-full bg-[#141311] border border-[#e5c789]/25 rounded-xl px-4 py-3 text-sm text-[#f7f3eb] focus:outline-none focus:border-[#e5c789] transition-colors"
+                      style={{ colorScheme: "dark" }}
+                      value={getCurrentStyleValue()}
+                      onChange={(e) => setStyleValue(e.target.value)}
+                    >
+                      <option value="" className="bg-[#0b0b0d] text-[#8a857d]">
+                        Select {category} Style
+                      </option>
+                      {getStyleOptions().map((style) => (
+                        <option key={style} value={style} className="bg-[#0b0b0d] text-[#f7f3eb]">
+                          {style}
+                        </option>
+                      ))}
+                    </select>
+
+                    {/* Add custom style input */}
+                    <div className="pt-1 space-y-1.5">
+                      <label className="block text-[11px] uppercase tracking-wider font-medium text-[#8a857d]">
+                        Or enter custom style:
+                      </label>
+                      <input
+                        type="text"
+                        className="w-full bg-[#141311] border border-[#e5c789]/25 rounded-xl px-4 py-3 text-sm text-[#f7f3eb] placeholder-[#8a857d] focus:outline-none focus:border-[#e5c789] transition-colors"
+                        value={customStyle}
+                        onChange={(e) => setCustomStyle(e.target.value)}
+                        placeholder={`Enter custom ${category.toLowerCase()} style`}
+                      />
+                    </div>
+                  </>
+                ) : (
+                  <input
+                    type="text"
+                    className="w-full bg-[#141311] border border-[#e5c789]/25 rounded-xl px-4 py-3 text-sm text-[#f7f3eb] placeholder-[#8a857d] focus:outline-none focus:border-[#e5c789] transition-colors"
+                    value={customStyle}
+                    onChange={(e) => setCustomStyle(e.target.value)}
+                    placeholder={`Enter ${category.toLowerCase()} style`}
+                  />
+                )}
+              </div>
+
+              {/* Size Selection */}
+              {["Rings", "Necklace", "Bracelet", "Earings"].includes(category) && (
+                <div className="space-y-2">
+                  <label className="block text-xs uppercase tracking-wider font-medium text-[#c9c4ba]">
+                    {category} Size
+                  </label>
+                  <div className="flex gap-3">
+                    <div className="flex-1">
+                      <select
+                        className="cursor-pointer w-full bg-[#141311] border border-[#e5c789]/25 rounded-xl px-4 py-3 text-sm text-[#f7f3eb] focus:outline-none focus:border-[#e5c789] transition-colors"
+                        style={{ colorScheme: "dark" }}
+                        value={getCurrentSizeValue()}
+                        onChange={(e) => setSizeValue(e.target.value)}
+                      >
+                        <option value="" className="bg-[#0b0b0d] text-[#8a857d]">
+                          Select Size
+                        </option>
+                        {getSizeOptions()[getCurrentSizeType()]?.map((size) => (
+                          <option key={size} value={size} className="bg-[#0b0b0d] text-[#f7f3eb]">
+                            {size}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="w-24 sm:w-28">
+                      <select
+                        className="cursor-pointer w-full bg-[#141311] border border-[#e5c789]/25 rounded-xl px-3 py-3 text-sm text-[#e5c789] font-medium focus:outline-none focus:border-[#e5c789] transition-colors"
+                        style={{ colorScheme: "dark" }}
+                        value={getCurrentSizeType()}
+                        onChange={(e) => {
+                          setSizeType(e.target.value);
+                          setSizeValue("");
+                        }}
+                      >
+                        <option value="US" className="bg-[#0b0b0d] text-[#f7f3eb]">US</option>
+                        <option value="UK" className="bg-[#0b0b0d] text-[#f7f3eb]">UK</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Metal Type */}
+              <div className="space-y-2">
+                <label className="block text-xs uppercase tracking-wider font-medium text-[#c9c4ba]">
+                  Metal Type
+                </label>
+                <select
+                  className="cursor-pointer w-full bg-[#141311] border border-[#e5c789]/25 rounded-xl px-4 py-3 text-sm text-[#f7f3eb] focus:outline-none focus:border-[#e5c789] transition-colors"
+                  style={{ colorScheme: "dark" }}
+                  value={material}
+                  onChange={(e) => {
+                    setMaterial(e.target.value);
+                    setGoldType("");
+                    setPurity("18K");
+                  }}
+                >
+                  <option value="" className="bg-[#0b0b0d] text-[#8a857d]">
+                    Select Metal Type
+                  </option>
+                  {materialOptions.map((opt) => (
+                    <option key={opt} value={opt} className="bg-[#0b0b0d] text-[#f7f3eb]">
+                      {opt}
                     </option>
                   ))}
                 </select>
-                {/* Add custom style input for all categories */}
-                <div className="mt-2">
-                  <label className="block text-sm font-medium mb-2">
-                    Or enter custom style:
-                  </label>
-                  <input
-                    type="text"
-                    className="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#bf9b30] focus:border-transparent"
-                    value={customStyle}
-                    onChange={(e) => setCustomStyle(e.target.value)}
-                    placeholder={`Enter custom ${category.toLowerCase()} style`}
-                  />
-                </div>
-              </>
-            ) : (
-              <input
-                type="text"
-                className="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#bf9b30] focus:border-transparent"
-                value={customStyle}
-                onChange={(e) => setCustomStyle(e.target.value)}
-                placeholder={`Enter ${category.toLowerCase()} style`}
-              />
-            )}
-          </div>
+              </div>
 
-          {/* Size Selection - Show for rings, necklaces, bracelets, and earrings */}
-          {["Rings", "Necklace", "Bracelet", "Earings"].includes(category) && (
-            <div className="mb-4">
-              <label className="block text-sm font-medium mb-2">
-                {category} Size
-              </label>
-              <div className="flex gap-3">
-                <div className="flex-1">
-                  <select
-                    className="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#bf9b30] focus:border-transparent"
-                    value={getCurrentSizeValue()}
-                    onChange={(e) => setSizeValue(e.target.value)}
-                  >
-                    <option value="">Select Size</option>
-                    {getSizeOptions()[getCurrentSizeType()]?.map((size) => (
-                      <option key={size} value={size}>
-                        {size}
+              {/* Gold Type & Purity - Conditional Grid */}
+              {material === "Gold" && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-xl bg-[#e5c789]/5 border border-[#e5c789]/25">
+                  <div className="space-y-2">
+                    <label className="block text-xs uppercase tracking-wider font-medium text-[#e5c789]">
+                      Gold Type <span className="text-[10px] text-[#8a857d] normal-case">(Required)</span>
+                    </label>
+                    <select
+                      className="cursor-pointer w-full bg-black border border-[#e5c789]/30 rounded-xl px-3.5 py-2.5 text-sm text-[#f7f3eb] focus:outline-none focus:border-[#e5c789] transition-colors"
+                      style={{ colorScheme: "dark" }}
+                      value={goldType}
+                      onChange={(e) => setGoldType(e.target.value)}
+                    >
+                      <option value="" className="bg-[#0b0b0d] text-[#8a857d]">
+                        Select Gold Type
                       </option>
-                    ))}
-                  </select>
+                      {goldTypes.map((type) => (
+                        <option key={type} value={type} className="bg-[#0b0b0d] text-[#f7f3eb]">
+                          {type}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  {goldType && (
+                    <div className="space-y-2">
+                      <label className="block text-xs uppercase tracking-wider font-medium text-[#e5c789]">
+                        Purity <span className="text-[10px] text-[#8a857d] normal-case">(Required)</span>
+                      </label>
+                      <select
+                        className="cursor-pointer w-full bg-black border border-[#e5c789]/30 rounded-xl px-3.5 py-2.5 text-sm text-[#f7f3eb] focus:outline-none focus:border-[#e5c789] transition-colors"
+                        style={{ colorScheme: "dark" }}
+                        value={purity}
+                        onChange={(e) => setPurity(e.target.value)}
+                      >
+                        <option value="" className="bg-[#0b0b0d] text-[#8a857d]">
+                          Select Purity
+                        </option>
+                        {purityOptions.map((purityOpt) => (
+                          <option key={purityOpt} value={purityOpt} className="bg-[#0b0b0d] text-[#f7f3eb]">
+                            {purityOpt}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
                 </div>
-                <div className="w-24">
-                  <select
-                    className="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#bf9b30] focus:border-transparent"
-                    value={getCurrentSizeType()}
-                    onChange={(e) => {
-                      setSizeType(e.target.value);
-                      setSizeValue(""); // Reset size when type changes
-                    }}
-                  >
-                    <option value="US">US</option>
-                    <option value="UK">UK</option>
-                  </select>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Metal Type */}
-          <div className="mb-4">
-            <label className="block text-sm font-medium mb-2">Metal Type</label>
-            <select
-              className="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#bf9b30] focus:border-transparent"
-              value={material}
-              onChange={(e) => {
-                setMaterial(e.target.value);
-                setGoldType(""); // Reset gold type when material changes
-                setPurity("18K"); // Reset purity when material changes
-              }}
-            >
-              <option value="">Select Metal Type</option>
-              {materialOptions.map((opt) => (
-                <option key={opt} value={opt}>
-                  {opt}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {/* Gold Type - Only show when Gold is selected */}
-          {material === "Gold" && (
-            <div className="mb-4 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
-              <label className="block text-sm font-medium mb-2 text-yellow-800">
-                Gold Type{" "}
-                <span className="text-xs text-yellow-600">
-                  (Required for Gold)
-                </span>
-              </label>
-              <select
-                className="w-full border border-yellow-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:border-transparent bg-white"
-                value={goldType}
-                onChange={(e) => setGoldType(e.target.value)}
-              >
-                <option value="">Select Gold Type</option>
-                {goldTypes.map((type) => (
-                  <option key={type} value={type}>
-                    {type}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
-
-          {/* Purity - Only show when Gold is selected */}
-          {material === "Gold" && goldType && (
-            <div className="mb-4 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
-              <label className="block text-sm font-medium mb-2 text-yellow-800">
-                Purity{" "}
-                <span className="text-xs text-yellow-600">
-                  (Required for Gold)
-                </span>
-              </label>
-              <select
-                className="w-full border border-yellow-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:border-transparent bg-white"
-                value={purity}
-                onChange={(e) => setPurity(e.target.value)}
-              >
-                <option value="">Select Purity</option>
-                {purityOptions.map((purityOpt) => (
-                  <option key={purityOpt} value={purityOpt}>
-                    {purityOpt}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
-
-          {/* Summary of Selected Options */}
-          {(getCurrentStyleValue() ||
-            customStyle ||
-            getCurrentSizeValue() ||
-            material) && (
-            <div className="mt-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
-              <h4 className="text-sm font-semibold text-blue-800 mb-3">
-                Selected Options:
-              </h4>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm">
-                {(getCurrentStyleValue() || customStyle) && (
-                  <div className="flex justify-between">
-                    <span className="text-gray-600">{category} Style:</span>
-                    <span className="font-medium">
-                      {getCurrentStyleValue() || customStyle}
-                    </span>
-                  </div>
-                )}
-                {getCurrentSizeValue() && (
-                  <div className="flex justify-between">
-                    <span className="text-gray-600">{category} Size:</span>
-                    <span className="font-medium">
-                      {getCurrentSizeValue()} ({getCurrentSizeType()})
-                    </span>
-                  </div>
-                )}
-                {material && (
-                  <div className="flex justify-between">
-                    <span className="text-gray-600">Metal Type:</span>
-                    <span className="font-medium">{material}</span>
-                  </div>
-                )}
-                {material === "Gold" && goldType && (
-                  <div className="flex justify-between">
-                    <span className="text-gray-600">Gold Type:</span>
-                    <span className="font-medium">{goldType}</span>
-                  </div>
-                )}
-                {material === "Gold" && goldType && purity && (
-                  <div className="flex justify-between">
-                    <span className="text-gray-600">Purity:</span>
-                    <span className="font-medium">{purity}</span>
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
-        </div>
-        {/* Gem Details */}
-        {selectedGem && (
-          <div className="mb-6 p-4 bg-gradient-to-br from-blue-50 to-indigo-50 rounded-lg border-2 border-blue-200">
-            <div className="flex items-center justify-center mb-3">
-              <h4 className="font-semibold text-[#bf9b30] text-center">
-                Selected Gem
-              </h4>
-              <div className="ml-2 bg-green-500 text-white rounded-full w-6 h-6 flex items-center justify-center">
-                <svg
-                  className="w-4 h-4"
-                  fill="currentColor"
-                  viewBox="0 0 20 20"
-                >
-                  <path
-                    fillRule="evenodd"
-                    d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                    clipRule="evenodd"
-                  />
-                </svg>
-              </div>
-            </div>
-            <div className="flex items-center justify-center mb-3">
-              {getGemImageUrl(selectedGem) && (
-                <img
-                  src={getGemImageUrl(selectedGem)}
-                  alt={selectedGem.name}
-                  className="w-20 h-20 object-cover rounded-lg shadow-lg border-2 border-white"
-                  onError={(e) => {
-                    e.target.src = "/images/placeholder.svg";
-                  }}
-                />
               )}
             </div>
-            <div className="text-center space-y-1">
-              <div className="font-semibold text-lg text-gray-800">
-                {selectedGem.name}
+
+            {/* 3. Custom Design Upload Section */}
+            <div className="bg-[#0b0b0d] rounded-2xl border border-[#e5c789]/20 p-6 sm:p-8 shadow-2xl space-y-5">
+              <div>
+                <p className="text-[#e5c789]/85 text-[10px] tracking-[0.3em] uppercase font-medium mb-1">
+                  Reference Upload
+                </p>
+                <h3 className="font-serif text-lg sm:text-xl font-bold text-[#f7f3eb]">
+                  Have Your Own Dream Design?
+                </h3>
+                <p className="text-xs sm:text-sm text-[#c9c4ba] mt-1">
+                  Upload a reference image and our master artisans can craft a bespoke piece inspired by your vision.
+                </p>
               </div>
-              <div className="text-sm text-gray-600">
-                Color: {selectedGem.color}
+
+              {/* Upload Dropzone */}
+              <div className="relative rounded-2xl border-2 border-dashed border-[#e5c789]/30 bg-[#141311] p-6 text-center group hover:border-[#e5c789]/60 transition-colors">
+                <svg
+                  className="w-9 h-9 text-[#e5c789]/60 mx-auto mb-2 group-hover:scale-110 transition-transform"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={1.5}
+                    d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+                  />
+                </svg>
+                <p className="text-xs text-[#c9c4ba] font-medium">
+                  {uploadedImage ? "Click to change design image" : "Click to upload reference image"}
+                </p>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleImageUpload}
+                  className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                />
               </div>
-              <div className="text-sm text-gray-600">
-                Carat:{" "}
-                {selectedGem.carats || selectedGem.specs?.caratWeight || "N/A"}
-              </div>
-              <div className="text-sm text-gray-600">
-                Origin: {selectedGem.origin}
+
+              {uploadedImage && (
+                <div className="flex flex-col items-center p-4 rounded-xl bg-[#141311] border border-[#e5c789]/20">
+                  <img
+                    src={uploadedImage}
+                    alt="Uploaded Design"
+                    className="w-36 h-36 object-contain rounded-lg shadow-lg bg-black p-1"
+                  />
+                  <span className="text-[11px] text-[#e5c789] mt-2">
+                    ✓ Ready to send with your request
+                  </span>
+                </div>
+              )}
+
+              <div className="flex flex-col sm:flex-row gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => handleRequestViaWhatsApp(true)}
+                  className="cursor-pointer flex-1 py-3 px-5 rounded-full bg-[#141311] border border-[#e5c789]/35 hover:border-[#e5c789] text-[#f7f3eb] hover:text-[#e5c789] text-xs font-semibold tracking-wider uppercase transition-all flex items-center justify-center gap-2"
+                >
+                  <svg className="w-4 h-4 text-[#25D366]" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893A11.821 11.821 0 0020.885 3.488" />
+                  </svg>
+                  <span>Send via WhatsApp</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowEmailModal(true)}
+                  className="cursor-pointer flex-1 py-3 px-5 rounded-full bg-[#e5c789] hover:bg-[#d8b772] text-black font-semibold text-xs tracking-wider uppercase transition-all"
+                >
+                  Request via Email
+                </button>
               </div>
             </div>
           </div>
-        )}
-        {/* Preview Section: show jewelry and gem visually together */}
-        <div className="mb-6">
-          <h3 className="text-lg font-bold text-[#bf9b30] text-center mb-2">
-            Preview Your Design
-          </h3>
-          <div className="w-full h-48 bg-gradient-to-br from-gray-50 to-gray-100 rounded-lg border-2 border-gray-200 flex items-center justify-center text-gray-400 relative overflow-hidden">
-            {image && (
-              <div className="absolute left-4 top-1/2 transform -translate-y-1/2">
-                <div className="text-xs text-gray-500 mb-1 text-center">
-                  Jewelry
-                </div>
-                <img
-                  src={image}
-                  alt={name}
-                  className="w-24 h-24 object-contain rounded-lg shadow-lg border-2 border-white"
-                  onError={(e) => {
-                    e.target.style.display = "none";
-                  }}
-                />
-              </div>
-            )}
-            {selectedGem && getGemImageUrl(selectedGem) && (
-              <div className="absolute right-4 top-1/2 transform -translate-y-1/2">
-                <div className="text-xs text-gray-500 mb-1 text-center">
-                  Selected Gem
-                </div>
-                <img
-                  src={getGemImageUrl(selectedGem)}
-                  alt={selectedGem.name}
-                  className="w-20 h-20 object-contain rounded-full shadow-lg border-2 border-blue-300"
-                  onError={(e) => {
-                    e.target.style.display = "none";
-                  }}
-                />
-              </div>
-            )}
-            {!image && !selectedGem && (
-              <div className="text-center">
-                <div className="text-gray-400 mb-2">
-                  <svg
-                    className="w-12 h-12 mx-auto mb-2"
-                    fill="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
-                  </svg>
-                </div>
-                <span className="text-sm">
-                  Select a gem to see your custom design preview
+
+          {/* RIGHT COLUMN: Sticky Design Preview, Summary & Checkout (5 Cols) */}
+          <div className="lg:col-span-5 lg:sticky lg:top-24 space-y-6">
+            <div className="bg-[#0b0b0d] rounded-2xl border border-[#e5c789]/25 p-6 sm:p-8 shadow-2xl space-y-6">
+              
+              {/* Preview Section Header */}
+              <div className="flex items-center justify-between border-b border-[#e5c789]/15 pb-4">
+                <h3 className="font-serif text-xl text-[#f7f3eb] font-bold">
+                  Preview Your <span className="text-[#e5c789]">Design</span>
+                </h3>
+                <span className="text-[10px] bg-[#e5c789]/15 text-[#e5c789] px-2.5 py-0.5 rounded-full font-medium uppercase tracking-wider">
+                  Studio View
                 </span>
               </div>
-            )}
-            {image && selectedGem && (
-              <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
-                <div className="text-xs text-gray-500 mb-1 text-center">
-                  Combined Design
-                </div>
-                <div className="w-16 h-16 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-full flex items-center justify-center shadow-lg">
-                  <svg
-                    className="w-8 h-8 text-white"
-                    fill="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
-                  </svg>
-                </div>
+
+              {/* Visual Pairing Box (Jewellery + Gem) */}
+              <div className="w-full min-h-[190px] bg-[#141311] rounded-2xl border border-[#e5c789]/15 p-5 flex items-center justify-center">
+                {!image && !selectedGem ? (
+                  <div className="text-center py-4">
+                    <div className="w-12 h-12 rounded-full bg-[#e5c789]/10 border border-[#e5c789]/25 flex items-center justify-center mx-auto mb-3 text-[#e5c789]">
+                      ✦
+                    </div>
+                    <p className="text-xs text-[#8a857d] max-w-[200px] mx-auto">
+                      Select a gemstone to preview your custom jewellery pairing
+                    </p>
+                  </div>
+                ) : (
+                  <div className="flex items-center justify-center gap-4 sm:gap-5 w-full">
+                    {/* Jewellery Image */}
+                    {image && (
+                      <div className="text-center">
+                        <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-xl bg-black border border-[#e5c789]/25 overflow-hidden p-1 shadow-lg">
+                          <img
+                            src={image}
+                            alt={name}
+                            className="w-full h-full object-contain rounded-lg"
+                            onError={(e) => {
+                              e.target.style.display = "none";
+                            }}
+                          />
+                        </div>
+                        <span className="text-[10px] uppercase tracking-wider text-[#8a857d] mt-2 block">
+                          Jewellery
+                        </span>
+                      </div>
+                    )}
+
+                    {/* Combined Center Connector */}
+                    {image && selectedGem && (
+                      <div className="flex flex-col items-center shrink-0">
+                        <div className="w-10 h-10 rounded-full bg-[#e5c789]/15 border border-[#e5c789]/50 flex items-center justify-center text-[#e5c789] shadow-[0_0_15px_rgba(229,199,137,0.2)]">
+                          <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                          </svg>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Selected Gem Image */}
+                    {selectedGem && getGemImageUrl(selectedGem) && (
+                      <div className="text-center">
+                        <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-black border-2 border-[#e5c789]/40 overflow-hidden p-1 shadow-lg">
+                          <img
+                            src={getGemImageUrl(selectedGem)}
+                            alt={selectedGem.name}
+                            className="w-full h-full object-cover rounded-full"
+                            onError={(e) => {
+                              e.target.style.display = "none";
+                            }}
+                          />
+                        </div>
+                        <span className="text-[10px] uppercase tracking-wider text-[#e5c789] mt-2 block">
+                          Selected Gem
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
-            )}
-          </div>
-        </div>
-        {/* WhatsApp Integration */}
-        <div className="flex flex-col gap-2">
-          <div className="flex justify-center mt-4">
-            <button
-              className="w-60 md:w-60 h-8 border border-green-600 text-green-600 text-sm text-black bg-green-50 hover:bg-green-100 rounded-xl font-semibold flex items-center justify-center gap-1 transition-all duration-200 transform active:scale-105"
-              onClick={() => handleRequestViaWhatsApp()}
-            >
-              <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893A11.821 11.821 0 0020.885 3.488" />
-              </svg>
-              Contact Via WhatsApp
-            </button>
-          </div>
 
-          {/* Request via Email Button */}
-          <div className="flex justify-center mt-4">
-            <button
-              className="w-60 bg-[#bf9b30]  text-white font-medium py-1 px-1 rounded-full transition-colors duration-300"
-              onClick={() => setShowEmailModal(true)}
-            >
-              Request via Email
-            </button>
-          </div>
-        </div>
-        {/* Custom Design Upload Section */}
-        <div className="mt-8 p-6 bg-blue-50 rounded-xl">
-          <h3 className="text-lg font-bold text-black">
-            Can't find your dream jewellery design output? Try with image, we
-            can customize your jewellery similar to your image.
-          </h3>
-          <input
-            type="file"
-            accept="image/*"
-            onChange={handleImageUpload}
-            className="mb-4"
-          />
-          {uploadedImage && (
-            <div className="mb-4 flex flex-col items-center">
-              <img
-                src={uploadedImage}
-                alt="Uploaded Design"
-                className="w-40 h-40 object-contain rounded shadow"
-              />
-              <span className="text-xs text-gray-500 mt-2">
-                (This image will be sent to WhatsApp)
-              </span>
+              {/* Selected Gem Details */}
+              {selectedGem && (
+                <div className="p-4 rounded-xl bg-[#141311] border border-[#e5c789]/25 space-y-3">
+                  <div className="flex items-center justify-between border-b border-[#e5c789]/15 pb-2.5">
+                    <h4 className="font-serif text-sm font-bold text-[#e5c789]">
+                      Selected Gemstone
+                    </h4>
+                    <span className="w-5 h-5 rounded-full bg-[#e5c789] text-black flex items-center justify-center">
+                      <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+                        <path
+                          fillRule="evenodd"
+                          d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                          clipRule="evenodd"
+                        />
+                      </svg>
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-4">
+                    {getGemImageUrl(selectedGem) && (
+                      <img
+                        src={getGemImageUrl(selectedGem)}
+                        alt={selectedGem.name}
+                        className="w-16 h-16 object-cover rounded-xl border border-[#e5c789]/25 shrink-0"
+                        onError={(e) => {
+                          e.target.src = "/images/placeholder.svg";
+                        }}
+                      />
+                    )}
+                    <div className="space-y-1 text-xs">
+                      <div className="font-serif text-base font-semibold text-[#f7f3eb]">
+                        {selectedGem.name}
+                      </div>
+                      <div className="text-[#c9c4ba]">
+                        Color: <span className="text-[#f7f3eb]">{selectedGem.color}</span>
+                      </div>
+                      <div className="text-[#c9c4ba]">
+                        Carat: <span className="text-[#f7f3eb]">{selectedGem.carats || selectedGem.specs?.caratWeight || "N/A"}</span>
+                      </div>
+                      <div className="text-[#c9c4ba]">
+                        Origin: <span className="text-[#f7f3eb]">{selectedGem.origin}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Summary of Selected Options */}
+              {(getCurrentStyleValue() ||
+                customStyle ||
+                getCurrentSizeValue() ||
+                material) && (
+                <div className="p-4 rounded-xl bg-[#141311] border border-[#e5c789]/15 space-y-3">
+                  <h4 className="text-xs uppercase tracking-wider font-semibold text-[#e5c789] border-b border-[#e5c789]/15 pb-2">
+                    Selected Specifications
+                  </h4>
+                  <div className="space-y-2 text-xs">
+                    {(getCurrentStyleValue() || customStyle) && (
+                      <div className="flex justify-between gap-2">
+                        <span className="text-[#8a857d]">{category} Style:</span>
+                        <span className="font-medium text-[#f7f3eb] text-right">
+                          {getCurrentStyleValue() || customStyle}
+                        </span>
+                      </div>
+                    )}
+                    {getCurrentSizeValue() && (
+                      <div className="flex justify-between gap-2">
+                        <span className="text-[#8a857d]">{category} Size:</span>
+                        <span className="font-medium text-[#f7f3eb] text-right">
+                          {getCurrentSizeValue()} ({getCurrentSizeType()})
+                        </span>
+                      </div>
+                    )}
+                    {material && (
+                      <div className="flex justify-between gap-2">
+                        <span className="text-[#8a857d]">Metal Type:</span>
+                        <span className="font-medium text-[#f7f3eb] text-right">{material}</span>
+                      </div>
+                    )}
+                    {material === "Gold" && goldType && (
+                      <div className="flex justify-between gap-2">
+                        <span className="text-[#8a857d]">Gold Type:</span>
+                        <span className="font-medium text-[#f7f3eb] text-right">{goldType}</span>
+                      </div>
+                    )}
+                    {material === "Gold" && goldType && purity && (
+                      <div className="flex justify-between gap-2">
+                        <span className="text-[#8a857d]">Purity:</span>
+                        <span className="font-medium text-[#e5c789] text-right">{purity}</span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* Primary Consultation Buttons */}
+              <div className="space-y-3 pt-2 border-t border-[#e5c789]/15">
+                <button
+                  type="button"
+                  onClick={() => handleRequestViaWhatsApp()}
+                  className="cursor-pointer w-full py-3.5 px-5 rounded-full bg-[#e5c789] hover:bg-[#d8b772] text-black font-semibold text-xs tracking-widest uppercase transition-all duration-300 shadow-lg hover:shadow-[0_0_20px_rgba(229,199,137,0.3)] hover:scale-[1.01] active:scale-[0.99] flex items-center justify-center gap-2.5"
+                >
+                  <svg className="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893A11.821 11.821 0 0020.885 3.488" />
+                  </svg>
+                  <span>Contact Via WhatsApp</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setShowEmailModal(true)}
+                  className="cursor-pointer w-full py-3.5 px-5 rounded-full bg-[#141311] border border-[#e5c789]/35 hover:border-[#e5c789] text-[#e5c789] hover:bg-[#e5c789]/10 font-semibold text-xs tracking-widest uppercase transition-all duration-300"
+                >
+                  Request via Email
+                </button>
+              </div>
             </div>
-          )}
-          <div className="flex justify-center mt-4">
-            <button
-              className="w-60 md:w-60 h-8 border border-green-600 text-green-600 text-sm text-black bg-green-50 hover:bg-green-100 rounded-xl font-semibold flex items-center justify-center gap-1 transition-all duration-200 transform active:scale-105"
-              onClick={() => handleRequestViaWhatsApp(true)}
-            >
-              <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893A11.821 11.821 0 0020.885 3.488" />
-              </svg>
-              Contact Via WhatsApp
-            </button>
           </div>
 
-          {/* Request via Email Button (after WhatsApp custom design) */}
-          <div className="flex justify-center mt-4">
-            <button
-              className="w-60 bg-[#bf9b30]  text-white font-medium py-1 px-1 rounded-full transition-colors duration-300"
-              onClick={() => setShowEmailModal(true)}
-            >
-              Request via Email
-            </button>
-          </div>
         </div>
       </div>
-      {/* Gem Selection Modal */}
+
+      {/* ================= GEM SELECTION MODAL ================= */}
       {showGemModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg shadow-lg p-6 w-full max-w-3xl relative">
+        <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+          <div className="bg-[#0b0b0d] border border-[#e5c789]/30 rounded-2xl shadow-2xl p-6 sm:p-8 w-full max-w-3xl relative text-[#f7f3eb]">
             <button
-              className="absolute top-2 right-2 text-gray-500 hover:text-gray-700"
+              type="button"
+              className="cursor-pointer absolute top-4 right-4 w-8 h-8 rounded-full bg-[#141311] border border-[#e5c789]/25 hover:border-[#e5c789] text-[#c9c4ba] hover:text-[#e5c789] flex items-center justify-center transition-colors"
               onClick={() => setShowGemModal(false)}
+              aria-label="Close modal"
             >
               ✕
             </button>
-            <h3 className="text-lg font-bold mb-4">Select a Gem for Jewel</h3>
+
+            <div className="mb-6">
+              <p className="text-[#e5c789]/85 text-[10px] tracking-[0.3em] uppercase font-medium mb-1">
+                Gemstone Vault
+              </p>
+              <h3 className="font-serif text-2xl font-bold text-[#f7f3eb]">
+                Select a <span className="text-[#e5c789]">Gem</span> for Your Piece
+              </h3>
+            </div>
+
             <div className="flex justify-end mb-4">
               <button
-                className="bg-[#bf9b30] hover:bg-[#a88928] text-white font-semibold rounded px-4 py-2"
+                type="button"
+                className="cursor-pointer bg-[#e5c789]/10 hover:bg-[#e5c789]/20 border border-[#e5c789]/30 text-[#e5c789] text-xs font-semibold uppercase tracking-wider rounded-full px-4 py-2 transition-colors"
                 onClick={() => {
                   window.sessionStorage.setItem("returnToGemModal", "1");
                   navigate("/gem-collection");
                 }}
               >
-                Navigate to Gem Collection
+                Explore Full Gem Collection →
               </button>
             </div>
+
             {/* Gem Collection Filter Section */}
-            <div className="mb-4 grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div className="mb-5 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
               <input
                 type="text"
-                className="border rounded px-3 py-2"
-                placeholder="Search by name, color, origin..."
+                className="bg-[#141311] border border-[#e5c789]/25 rounded-xl px-3.5 py-2.5 text-xs text-[#f7f3eb] placeholder-[#8a857d] focus:outline-none focus:border-[#e5c789]"
+                placeholder="Search name, color..."
                 value={gemSearch}
                 onChange={(e) => setGemSearch(e.target.value)}
               />
               <select
-                className="border rounded px-3 py-2"
+                className="cursor-pointer bg-[#141311] border border-[#e5c789]/25 rounded-xl px-3 py-2.5 text-xs text-[#f7f3eb] focus:outline-none focus:border-[#e5c789]"
+                style={{ colorScheme: "dark" }}
                 value={gemType}
                 onChange={(e) => setGemType(e.target.value)}
               >
-                <option value="">All Types</option>
+                <option value="" className="bg-[#0b0b0d]">All Types</option>
                 {uniqueGemTypes.map((type) => (
-                  <option key={type} value={type}>
+                  <option key={type} value={type} className="bg-[#0b0b0d]">
                     {type}
                   </option>
                 ))}
               </select>
               <select
-                className="border rounded px-3 py-2"
+                className="cursor-pointer bg-[#141311] border border-[#e5c789]/25 rounded-xl px-3 py-2.5 text-xs text-[#f7f3eb] focus:outline-none focus:border-[#e5c789]"
+                style={{ colorScheme: "dark" }}
                 value={gemColor}
                 onChange={(e) => setGemColor(e.target.value)}
               >
-                <option value="">All Colors</option>
+                <option value="" className="bg-[#0b0b0d]">All Colors</option>
                 {uniqueGemColors.map((color) => (
-                  <option key={color} value={color}>
+                  <option key={color} value={color} className="bg-[#0b0b0d]">
                     {color}
                   </option>
                 ))}
               </select>
               <select
-                className="border rounded px-3 py-2"
+                className="cursor-pointer bg-[#141311] border border-[#e5c789]/25 rounded-xl px-3 py-2.5 text-xs text-[#f7f3eb] focus:outline-none focus:border-[#e5c789]"
+                style={{ colorScheme: "dark" }}
                 value={gemOrigin}
                 onChange={(e) => setGemOrigin(e.target.value)}
               >
-                <option value="">All Origins</option>
+                <option value="" className="bg-[#0b0b0d]">All Origins</option>
                 {uniqueGemOrigins.map((origin) => (
-                  <option key={origin} value={origin}>
+                  <option key={origin} value={origin} className="bg-[#0b0b0d]">
                     {origin}
                   </option>
                 ))}
               </select>
             </div>
+
             {/* Filtered Gems Output */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 max-h-80 overflow-y-auto mb-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 max-h-80 overflow-y-auto pr-1 mb-6">
               {filteredGems.length === 0 && (
-                <div className="col-span-full text-center text-gray-500">
-                  No gems found.
+                <div className="col-span-full text-center py-8 text-[#8a857d] text-sm">
+                  No gems found matching your filters.
                 </div>
               )}
               {filteredGems.map((gem) => (
                 <div
                   key={gem.id}
-                  className={`border rounded-lg p-3 flex flex-col items-center cursor-pointer transition-all duration-200 ${
+                  className={`rounded-xl p-4 flex flex-col items-center cursor-pointer transition-all duration-200 border ${
                     selectedGem && selectedGem.id === gem.id
-                      ? "border-blue-500 ring-2 ring-blue-300 bg-blue-50 scale-105"
-                      : "border-gray-200 hover:border-blue-400 hover:bg-gray-50"
+                      ? "border-[#e5c789] bg-[#e5c789]/10 shadow-[0_0_20px_rgba(229,199,137,0.15)]"
+                      : "border-[#e5c789]/15 bg-[#141311] hover:border-[#e5c789]/45"
                   }`}
                   onClick={() => setSelectedGem(gem)}
                 >
-                  <div className="relative">
+                  <div className="relative mb-2.5">
                     <img
                       src={getGemImageUrl(gem)}
                       alt={gem.name}
-                      className="w-16 h-16 object-cover rounded mb-2"
+                      className="w-16 h-16 object-cover rounded-lg border border-[#e5c789]/20"
                       onError={(e) => {
                         e.target.src = "/images/placeholder.svg";
                       }}
                     />
                     {selectedGem && selectedGem.id === gem.id && (
-                      <div className="absolute -top-1 -right-1 bg-blue-500 text-white rounded-full w-6 h-6 flex items-center justify-center">
-                        <svg
-                          className="w-4 h-4"
-                          fill="currentColor"
-                          viewBox="0 0 20 20"
-                        >
+                      <div className="absolute -top-1.5 -right-1.5 bg-[#e5c789] text-black rounded-full w-5 h-5 flex items-center justify-center shadow">
+                        <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
                           <path
                             fillRule="evenodd"
                             d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
@@ -1233,90 +1331,103 @@ export default function CustomJewelleryPage(props) {
                       </div>
                     )}
                   </div>
-                  <div className="font-semibold text-sm mb-1 text-center">
+                  <div className="font-serif font-semibold text-sm text-[#f7f3eb] mb-1 text-center">
                     {gem.name}
                   </div>
-                  <div className="text-xs text-gray-600 mb-1">{gem.color}</div>
-                  <div className="text-xs text-gray-600">{gem.origin}</div>
+                  <div className="text-[11px] text-[#c9c4ba]">{gem.color}</div>
+                  <div className="text-[11px] text-[#8a857d]">{gem.origin}</div>
                 </div>
               ))}
             </div>
+
             <button
-              className="mt-2 w-full bg-[#bf9b30] hover:bg-[#a88928] text-white rounded px-4 py-2 disabled:opacity-50"
+              type="button"
+              className="cursor-pointer w-full bg-[#e5c789] hover:bg-[#d8b772] text-black font-semibold text-xs tracking-widest uppercase rounded-full px-6 py-3.5 disabled:opacity-40 transition-all shadow-lg"
               disabled={!selectedGem}
               onClick={() => {
-                // Store the selected gem for the custom jewellery page
                 window.sessionStorage.setItem(
                   "selectedGemForCustom",
                   JSON.stringify(selectedGem)
                 );
-                // Navigate to the custom jewellery page
-                navigate("/custom-jewellery", {
-                  state: {
-                    selectedGem: selectedGem,
-                    fromGemSelection: true,
-                  },
-                });
+                window.sessionStorage.removeItem("returnToGemModal");
+                setShowGemModal(false);
               }}
             >
-              Continue jewelry customize with this gem
+              Continue Customization with Selected Gem
             </button>
           </div>
         </div>
       )}
-      {/* Email Modal */}
+
+      {/* ================= EMAIL MODAL ================= */}
       {showEmailModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-[9999]">
-          <div className="bg-white rounded-lg shadow-lg p-4 w-full max-w-sm relative">
+        <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-[9999] p-4">
+          <div className="bg-[#0b0b0d] border border-[#e5c789]/30 rounded-2xl shadow-2xl p-6 sm:p-8 w-full max-w-md relative text-[#f7f3eb]">
             <button
-              className="absolute top-2 right-2 text-gray-500 hover:text-gray-700 text-lg font-bold"
+              type="button"
+              className="cursor-pointer absolute top-4 right-4 w-8 h-8 rounded-full bg-[#141311] border border-[#e5c789]/25 hover:border-[#e5c789] text-[#c9c4ba] hover:text-[#e5c789] flex items-center justify-center transition-colors"
               onClick={() => setShowEmailModal(false)}
+              aria-label="Close modal"
             >
               &#10005;
             </button>
-            <h3 className="text-md font-bold mb-3 text-center text-black">Request via Email</h3>
-            <input
-              name="fullName"
-              value={emailForm.fullName}
-              onChange={handleEmailInput}
-              placeholder="Full Name"
-              className="w-full text-xs mb-2 p-2 border rounded"
-            />
-            <input
-              name="address"
-              value={emailForm.address}
-              onChange={handleEmailInput}
-              placeholder="Shipping Address"
-              className="w-full text-xs mb-2 p-2 border rounded"
-            />
-            <input
-              name="mobile"
-              value={emailForm.mobile}
-              onChange={handleEmailInput}
-              placeholder="Mobile Number"
-              className="w-full text-xs mb-2 p-2 border rounded"
-            />
-            <textarea
-              name="details"
-              value={emailForm.details}
-              onChange={handleEmailInput}
-              placeholder="Other Jewelry Details"
-              className="w-full text-xs mb-2 p-2 border rounded"
-              rows={3}
-            />
-        <div className="text-xs text-gray-500 mb-2">All gem details will be included automatically in the email.</div>
-          <div className="flex justify-center mt-4">
+
+            <div className="text-center mb-6">
+              <p className="text-[#e5c789]/85 text-[10px] tracking-[0.3em] uppercase font-medium mb-1">
+                Bespoke Consultation
+              </p>
+              <h3 className="font-serif text-xl font-bold text-[#f7f3eb]">
+                Request via <span className="text-[#e5c789]">Email</span>
+              </h3>
+            </div>
+
+            <div className="space-y-3">
+              <input
+                name="fullName"
+                value={emailForm.fullName}
+                onChange={handleEmailInput}
+                placeholder="Full Name"
+                className="w-full text-sm p-3 bg-[#141311] border border-[#e5c789]/25 rounded-xl text-[#f7f3eb] placeholder-[#8a857d] focus:outline-none focus:border-[#e5c789]"
+              />
+              <input
+                name="address"
+                value={emailForm.address}
+                onChange={handleEmailInput}
+                placeholder="Shipping Address"
+                className="w-full text-sm p-3 bg-[#141311] border border-[#e5c789]/25 rounded-xl text-[#f7f3eb] placeholder-[#8a857d] focus:outline-none focus:border-[#e5c789]"
+              />
+              <input
+                name="mobile"
+                value={emailForm.mobile}
+                onChange={handleEmailInput}
+                placeholder="Mobile Number"
+                className="w-full text-sm p-3 bg-[#141311] border border-[#e5c789]/25 rounded-xl text-[#f7f3eb] placeholder-[#8a857d] focus:outline-none focus:border-[#e5c789]"
+              />
+              <textarea
+                name="details"
+                value={emailForm.details}
+                onChange={handleEmailInput}
+                placeholder="Other Jewelry Details"
+                className="w-full text-sm p-3 bg-[#141311] border border-[#e5c789]/25 rounded-xl text-[#f7f3eb] placeholder-[#8a857d] focus:outline-none focus:border-[#e5c789] resize-y"
+                rows={3}
+              />
+            </div>
+
+            <p className="text-[11px] text-[#8a857d] mt-3 mb-5 text-center">
+              All gem & customization details will be included automatically.
+            </p>
+
             <button
-              className="w-40 bg-[#bf9b30] text-white text-sm py-1 px-1 rounded-full transition-colors duration-300"
+              type="button"
+              className="cursor-pointer w-full bg-[#e5c789] hover:bg-[#d8b772] text-black font-semibold text-xs tracking-widest uppercase py-3.5 rounded-full transition-all duration-300 shadow-lg"
               onClick={handleSendEmail}
             >
-              Send Email
+              Send Email Request
             </button>
-          </div>
+
             {emailSent && (
-              <div className="text-black-600 mt-2 text-xs">
-                Email client opened. Please send the email to complete your
-                request.
+              <div className="mt-4 p-3 rounded-xl bg-[#e5c789]/10 border border-[#e5c789]/25 text-[#e5c789] text-xs text-center">
+                Email client opened. Please send the email to complete your request.
               </div>
             )}
           </div>

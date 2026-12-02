@@ -1,4 +1,3 @@
-"use client"
 import { useState, useEffect } from "react";
 import { Pencil, Trash2 } from "lucide-react";
 import GemsController from "../../controllers/GemController";
@@ -8,11 +7,6 @@ import { useNavigate } from "react-router-dom";
 export default function AdminPanel() {
   const navigate = useNavigate();
 
-  // Redirect to login if not authenticated
-  if (typeof window !== "undefined" && !localStorage.getItem("admin-auth")) {
-    navigate("/admin/login");
-    return null;
-  }
 
   // Initialize controllers
   const gemsController = new GemsController();
@@ -22,7 +16,7 @@ export default function AdminPanel() {
   const [gemImage, setGemImage] = useState(null);
   const [, setJewelryImage] = useState(null);
   const [showGemsForm, setShowGemsForm] = useState(true);
-  const [showGemsTable, setShowGemsTable] = useState(false);
+  const [showTable, setShowTable] = useState(false);
   const [gems, setGems] = useState([]);
   const [jewelry, setJewelry] = useState([]);
   const [gemImageFile, setGemImageFile] = useState(null);
@@ -35,10 +29,17 @@ export default function AdminPanel() {
     ...jewelryController.getInitialJewelryData()
   });
 
+
   // Load data when component mounts
   useEffect(() => {
     loadInitialData();
   }, []);
+
+  // Redirect to login if not authenticated
+  if (typeof window !== "undefined" && !localStorage.getItem("admin-auth")) {
+    navigate("/admin/login");
+    return null;
+  }
 
   // Load initial data
   const loadInitialData = async () => {
@@ -53,7 +54,7 @@ export default function AdminPanel() {
       setGems(gemsData);
     } catch (error) {
       console.error('Error fetching gems:', error);
-      alert('Error loading gems: ' + error.message);
+      // alert('Error loading gems: ' + error.message);
     } finally {
       setIsLoading(false);
     }
@@ -69,7 +70,7 @@ export default function AdminPanel() {
       setJewelry(jewelryData);
     } catch (error) {
       console.error('Error fetching jewelry:', error);
-      alert('Error loading jewelry: ' + error.message);
+      // alert('Error loading jewelry: ' + error.message);
     } finally {
       setIsLoading(false);
     }
@@ -303,304 +304,730 @@ export default function AdminPanel() {
 };
 
   return (
-    <div className="min-h-screen font-serif">
+    <div className="min-h-screen bg-black text-[#f7f3eb] relative">
+      {/* Subtle background pattern - Champagne Gold dots */}
+      <div
+        className="fixed inset-0 opacity-10 pointer-events-none"
+        style={{
+          backgroundImage: `radial-gradient(rgba(229,199,137,0.3) 1px, transparent 1px)`,
+          backgroundSize: "50px 50px",
+        }}
+      />
+
       {/* Admin Header */}
-      <div className="bg-gradient-to-r from-[#bf9b30] to-[#a88928] text-white shadow-lg">
+      <header className="bg-[#0b0b0d] border-b border-[#e5c789]/20 shadow-2xl relative z-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <div className="flex flex-col md:flex-row justify-between items-center">
-            <div className="text-center md:text-left mb-4 md:mb-0">
-              <h1 className="text-3xl md:text-4xl font-bold drop-shadow-lg">
-                Admin Panel
+          <div className="flex flex-col md:flex-row justify-between items-center gap-4">
+            <div className="text-center md:text-left">
+              <p className="text-[#e5c789]/85 text-xs tracking-[0.3em] uppercase font-medium mb-1">
+                Luxury Management
+              </p>
+              <h1 className="font-serif text-3xl md:text-4xl font-bold text-[#f7f3eb]">
+                Admin <span className="text-[#e5c789]">Dashboard</span>
               </h1>
-              <p className="text-lg md:text-xl mt-2 opacity-90">
+              <p className="text-sm md:text-base text-[#c9c4ba] mt-1">
                 Manage Gems & Jewelry Collections
               </p>
             </div>
-            <div className="flex items-center space-x-4">
-              <div className="bg-white/20 backdrop-blur-md rounded-lg px-4 py-2">
-                <p className="text-sm font-medium">Total Gems: {gems.length}</p>
+
+            {/* Stat Metric Cards */}
+            <div className="flex items-center gap-3 sm:gap-4">
+              <div className="bg-[#141311] border border-[#e5c789]/20 rounded-xl px-4 py-2 text-center min-w-[120px]">
+                <span className="text-[10px] text-[#8a857d] uppercase tracking-wider block">
+                  Total Gems
+                </span>
+                <span className="text-lg font-serif font-bold text-[#e5c789]">
+                  {gems.length}
+                </span>
               </div>
-              <div className="bg-white/20 backdrop-blur-md rounded-lg px-4 py-2">
-                <p className="text-sm font-medium">Total Jewelry: {jewelry.length}</p>
+
+              <div className="bg-[#141311] border border-[#e5c789]/20 rounded-xl px-4 py-2 text-center min-w-[120px]">
+                <span className="text-[10px] text-[#8a857d] uppercase tracking-wider block">
+                  Total Jewelry
+                </span>
+                <span className="text-lg font-serif font-bold text-[#e5c789]">
+                  {jewelry.length}
+                </span>
               </div>
             </div>
           </div>
         </div>
-      </div>
+      </header>
 
-      <div className="p-6 max-w-7xl mx-auto">
-
-      {/* Loading overlay */}
-      {isLoading && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white p-4 rounded-lg flex items-center gap-3">
-            <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600"></div>
-            <span>Loading...</span>
+      <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto relative z-10">
+        {/* Loading overlay */}
+        {isLoading && (
+          <div className="fixed inset-0 bg-black/75 backdrop-blur-sm flex items-center justify-center z-50">
+            <div className="bg-[#0b0b0d] border border-[#e5c789]/30 p-5 rounded-2xl flex items-center gap-3 shadow-2xl">
+              <div className="animate-spin rounded-full h-5 w-5 border-2 border-[#e5c789] border-t-transparent"></div>
+              <span className="text-sm text-[#f7f3eb] font-medium tracking-wide">
+                Loading...
+              </span>
+            </div>
           </div>
+        )}
+
+        {/* Navigation Tabs */}
+        <div className="flex flex-wrap justify-center mb-8 gap-3 sm:gap-4">
+          <button
+            className={`cursor-pointer px-5 py-2.5 rounded-full text-xs font-semibold tracking-wider uppercase transition-all duration-300 ${
+              showGemsForm
+                ? "bg-[#e5c789] text-black shadow-lg shadow-[#e5c789]/20"
+                : "bg-[#0b0b0d] border border-[#e5c789]/25 text-[#c9c4ba] hover:text-[#f7f3eb] hover:border-[#e5c789]/60"
+            }`}
+            onClick={() => {
+              setShowGemsForm(true);
+              setShowTable(false);
+            }}
+          >
+            + Add New Gem
+          </button>
+
+          <button
+            className={`cursor-pointer px-5 py-2.5 rounded-full text-xs font-semibold tracking-wider uppercase transition-all duration-300 ${
+              !showGemsForm
+                ? "bg-[#e5c789] text-black shadow-lg shadow-[#e5c789]/20"
+                : "bg-[#0b0b0d] border border-[#e5c789]/25 text-[#c9c4ba] hover:text-[#f7f3eb] hover:border-[#e5c789]/60"
+            }`}
+            onClick={() => {
+              setShowGemsForm(false);
+              setShowTable(false);
+            }}
+          >
+            + Add New Jewelry
+          </button>
+
+          <button
+            className="cursor-pointer px-5 py-2.5 rounded-full text-xs font-semibold tracking-wider uppercase bg-[#0b0b0d] border border-[#e5c789]/25 text-[#c9c4ba] hover:text-[#e5c789] hover:border-[#e5c789]/60 transition-all duration-300"
+            onClick={() => {
+              navigate("/admin/jtype");
+            }}
+          >
+            + Add New Type
+          </button>
+
+          <button
+            className="cursor-pointer px-5 py-2.5 rounded-full text-xs font-semibold tracking-wider uppercase bg-[#0b0b0d] border border-[#e5c789]/25 text-[#c9c4ba] hover:text-[#e5c789] hover:border-[#e5c789]/60 transition-all duration-300"
+            onClick={() => navigate("/admin/jspecs")} 
+          >
+            + Add Jewelry Specs
+          </button>
         </div>
-      )}
 
-      {/* Navigation buttons */}
-      <div className="flex justify-center mb-6 gap-4">
-        <button
-          className={`px-4 py-2 rounded font-medium transition ${showGemsForm ? 'bg-blue-700 text-white' : 'bg-white border text-blue-700'}`}
-          onClick={() => {
-            setShowGemsForm(true);
-            setShowGemsTable(false);
-          }}
-        >
-          Add New Gem
-        </button>
-        <button
-          className={`px-4 py-2 rounded font-medium transition ${!showGemsForm ? 'bg-green-700 text-white' : 'bg-white border text-green-700'}`}
-          onClick={() => {
-            setShowGemsForm(false);
-            setShowGemsTable(false);
-          }}
-        >
-          Add New Jewelry
-        </button>
-        <button
-          className={`px-4 py-2 rounded font-medium transition ${!showGemsForm ? 'bg-green-700 text-white' : 'bg-white border text-green-700'}`}
-          onClick={() => {
-            navigate('/admin/jtype');
-            
-          }}
-        >
-          Add New Type
-        </button>
-      </div>
-
-      {/* GEM FORM */}
-      {showGemsForm && !showGemsTable && (
-        <div>
-          <h2 className="text-xl font-semibold mb-4 text-blue-700">Add New Gem</h2>
-          <form className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-            {/* All top-level gemData fields except dimensions */}
-            {Object.entries(gemData).map(([key, val]) => {
-              if (key === "dimensions") return null;
-              if (key === "inStock") {
-                return (
-                  <label key={key} className="flex items-center space-x-2">
-                    <input
-                      type="checkbox"
-                      name={key}
-                      checked={val}
-                      onChange={(e) => setGemData(prev => ({ ...prev, [key]: e.target.checked }))}
-                      className="rounded"
-                    />
-                    <span>In Stock</span>
-                  </label>
-                );
-              }
-              return (
-                <input
-                  key={key}
-                  name={key}
-                  type={key === 'price' || key === 'caratWeight' || key === 'hardness' ? 'number' : 'text'}
-                  placeholder={key.charAt(0).toUpperCase() + key.slice(1)}
-                  value={val}
-                  onChange={handleGemInput}
-                  className="border p-2 rounded w-full"
-                  required={key === 'name' || key === 'category'}
-                />
-              );
-            })}
-
-            {/* Handle dimensions separately */}
-            {["length", "width", "depth"].map((dim) => (
-              <input
-                key={dim}
-                name={dim}
-                type="number"
-                step="0.01"
-                placeholder={`Dimension: ${dim} (mm)`}
-                value={gemData.dimensions[dim]}
-                onChange={handleGemInput}
-                className="border p-2 rounded w-full"
-              />
-            ))}
-
-            <input type="file" onChange={handleGemImage} accept="image/*" />
-            {gemImage && <img src={gemImage} alt="Gem Preview" className="w-32 h-32 object-cover rounded" />}
-          </form>
-          <div className="flex gap-4">
-            <button 
-              onClick={addGem} 
-              disabled={isLoading}
-              className="bg-blue-700 hover:bg-blue-800 disabled:bg-blue-400 text-white px-4 py-2 rounded"
-            >
-              {isLoading ? 'Adding...' : 'Add Gem'}
-            </button>
-            <button onClick={() => setShowGemsTable(true)} className="bg-gray-700 hover:bg-gray-800 text-white px-4 py-2 rounded">
-              View Gem Table ({gems.length})
-            </button>
-            <button 
-              onClick={fetchGems}
-              disabled={isLoading}
-              className="bg-green-600 hover:bg-green-700 disabled:bg-green-400 text-white px-4 py-2 rounded"
-            >
-              Refresh Data
-            </button>
-            <button 
-              onClick={resetGemForm}
-              className="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded"
-            >
-              Clear Form
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* JEWELRY FORM */}
-      {!showGemsForm && !showGemsTable && (
-        <div>
-          <h2 className="text-xl font-semibold mb-4 text-green-700">Add New Jewelry</h2>
-          <form className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-            {/* Jewelry Name field */}
-            <input
-              name="name"
-              type="text"
-              placeholder="Jewelry Name"
-              value={jewelryData.name}
-              onChange={handleJewelryInput}
-              className="border p-2 rounded w-full"
-              required
-            />
-            
-            {/* Jewelry Type Dropdown */}
+      {/* ================= GEMS FORM (STUDIO STRUCTURE) ================= */}
+      {showGemsForm && !showTable && (
+        <div className="bg-[#0b0b0d] rounded-2xl border border-[#e5c789]/20 p-6 sm:p-8 lg:p-10 shadow-2xl">
+          {/* Header Bar */}
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8 pb-5 border-b border-[#e5c789]/15">
             <div>
-              <label className="block text-sm font-medium mb-1">Jewelry Type</label>
-              <select
-                name="type"
-                value={jewelryData.type}
-                onChange={handleJewelryInput}
-                className="border p-2 rounded w-full"
-                required
-              >
-                <option value="">Select Jewelry Type</option>
-                <option value="Ring">Ring</option>
-                <option value="Necklace">Necklace</option>
-                <option value="Earrings">Earrings</option>
-                <option value="Bracelet">Bracelet</option>
-              </select>
+              <div className="flex items-center gap-2 mb-1">
+                <span className="w-2 h-2 rounded-full bg-[#e5c789] animate-pulse" />
+                <p className="text-[#e5c789]/85 text-xs tracking-[0.3em] uppercase font-medium">
+                  Studio Editor
+                </p>
+              </div>
+              <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#f7f3eb]">
+                Add New <span className="text-[#e5c789]">Gemstone</span>
+              </h2>
             </div>
-            
-            {/* Other jewelry fields */}
-            {Object.entries(jewelryData).map(([key, val]) => (
-              key !== 'name' && key !== 'type' && (
-                <input
-                  key={key}
-                  name={key}
-                  type="text"
-                  placeholder={key.charAt(0).toUpperCase() + key.slice(1)}
-                  value={val}
-                  onChange={handleJewelryInput}
-                  className="border p-2 rounded w-full"
-                  required={key === 'category' || key === 'material'}
-                />
-              )
-            ))}
-            <div className="col-span-full">
-              <input
-                type="file"
-                multiple
-                onChange={handleJewelryImage}
-                accept="image/*"
-                className="mb-2"
-              />
-              {/* Preview selected images */}
-              {jewelryImageFiles.length > 0 && (
-                <JewelryImagePreview files={jewelryImageFiles} onRemove={removeJewelryImage} />
-              )}
-            </div>
-          </form>
-          <div className="flex gap-4">
-            <button 
-              onClick={addJewelry} 
-              disabled={isLoading}
-              className="bg-green-700 hover:bg-green-800 disabled:bg-green-400 text-white px-4 py-2 rounded"
+
+            <button
+              type="button"
+              onClick={() => setShowTable(true)}
+              className="cursor-pointer px-4 py-2 rounded-full bg-[#141311] border border-[#e5c789]/25 hover:border-[#e5c789] text-[#e5c789] text-xs font-semibold tracking-wider uppercase transition-all duration-300 flex items-center gap-2 self-stretch sm:self-auto justify-center"
             >
-              {isLoading ? 'Adding...' : 'Add Jewelry'}
-            </button>
-            <button onClick={() => setShowGemsTable(true)} className="bg-gray-700 hover:bg-gray-800 text-white px-4 py-2 rounded">
-              View Jewelry Table ({jewelry.length})
-            </button>
-            <button 
-              onClick={fetchJewelry}
-              disabled={isLoading}
-              className="bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white px-4 py-2 rounded"
-            >
-              Refresh Data
-            </button>
-            <button 
-              onClick={resetJewelryForm}
-              className="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded"
-            >
-              Clear Form
+              <span>View Gem Table</span>
+              <span className="bg-[#e5c789]/20 px-2 py-0.5 rounded-full text-[10px]">
+                {gems.length}
+              </span>
             </button>
           </div>
+
+          <form onSubmit={(e) => e.preventDefault()}>
+            {/* 2-COLUMN STUDIO LAYOUT */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-8">
+              
+              {/* LEFT COLUMN: Media & Availability (4 Columns) */}
+              <div className="lg:col-span-4 space-y-6">
+                {/* Image Upload Box */}
+                <div className="p-5 rounded-2xl bg-[#141311] border border-[#e5c789]/20 flex flex-col items-center text-center">
+                  <p className="text-xs uppercase tracking-wider font-semibold text-[#f7f3eb] mb-3 self-start">
+                    Gemstone Media
+                  </p>
+
+                  <div className="relative aspect-square w-full rounded-xl overflow-hidden border-2 border-dashed border-[#e5c789]/30 bg-black/60 flex items-center justify-center group mb-4">
+                    {gemImage ? (
+                      <img
+                        src={gemImage}
+                        alt="Gem Preview"
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <div className="p-6 text-center">
+                        <svg
+                          className="w-10 h-10 text-[#e5c789]/60 mx-auto mb-2"
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={1.5}
+                            d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+                          />
+                        </svg>
+                        <p className="text-xs text-[#c9c4ba]">No image selected</p>
+                        <p className="text-[10px] text-[#8a857d] mt-1">PNG, JPG, WEBP up to 10MB</p>
+                      </div>
+                    )}
+                  </div>
+
+                  <label className="cursor-pointer w-full py-2.5 px-4 rounded-xl bg-[#e5c789]/10 hover:bg-[#e5c789]/20 border border-[#e5c789]/30 text-[#e5c789] text-xs font-semibold tracking-wider uppercase transition-all duration-300 block text-center">
+                    <span>{gemImage ? "Change Image" : "Upload Image"}</span>
+                    <input
+                      type="file"
+                      onChange={handleGemImage}
+                      accept="image/*"
+                      className="hidden"
+                    />
+                  </label>
+                </div>
+
+                {/* Stock Status Card */}
+                {"inStock" in gemData && (
+                  <div className="p-4 rounded-2xl bg-[#141311] border border-[#e5c789]/20 flex items-center justify-between">
+                    <div>
+                      <p className="text-xs font-semibold text-[#f7f3eb] uppercase tracking-wider">
+                        Availability Status
+                      </p>
+                      <p className="text-[11px] text-[#8a857d]">
+                        {gemData.inStock ? "Currently available for sale" : "Marked as Out of Stock"}
+                      </p>
+                    </div>
+                    <label className="relative inline-flex items-center cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={gemData.inStock}
+                        onChange={(e) =>
+                          setGemData((prev) => ({ ...prev, inStock: e.target.checked }))
+                        }
+                        className="sr-only peer"
+                      />
+                      <div className="w-11 h-6 bg-black border border-[#e5c789]/30 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-[#8a857d] peer-checked:after:bg-[#0b0b0d] after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#e5c789]"></div>
+                    </label>
+                  </div>
+                )}
+              </div>
+
+              {/* RIGHT COLUMN: Specifications (8 Columns) */}
+              <div className="lg:col-span-8 space-y-6">
+                
+                {/* 1. Primary Identification */}
+                <div className="p-6 rounded-2xl bg-[#141311] border border-[#e5c789]/20 space-y-4">
+                  <h3 className="text-xs uppercase tracking-widest font-semibold text-[#e5c789] flex items-center gap-2">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#e5c789]" />
+                    1. General Information
+                  </h3>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {/* Name */}
+                    {"name" in gemData && (
+                      <div className="space-y-1.5">
+                        <label className="block text-xs uppercase tracking-wider font-medium text-[#c9c4ba]">
+                          Gem Name <span className="text-[#e5c789]">*</span>
+                        </label>
+                        <input
+                          name="name"
+                          type="text"
+                          placeholder="e.g. Royal Blue Sapphire"
+                          value={gemData.name}
+                          onChange={handleGemInput}
+                          className="w-full p-3 bg-black border border-[#e5c789]/25 rounded-xl text-[#f7f3eb] placeholder-[#8a857d] text-sm focus:outline-none focus:border-[#e5c789] transition-colors"
+                          required
+                        />
+                      </div>
+                    )}
+
+                    {/* Category */}
+                    {"category" in gemData && (
+                      <div className="space-y-1.5">
+                        <label className="block text-xs uppercase tracking-wider font-medium text-[#c9c4ba]">
+                          Category <span className="text-[#e5c789]">*</span>
+                        </label>
+                        <input
+                          name="category"
+                          type="text"
+                          placeholder="e.g. Corundum / Sapphire"
+                          value={gemData.category}
+                          onChange={handleGemInput}
+                          className="w-full p-3 bg-black border border-[#e5c789]/25 rounded-xl text-[#f7f3eb] placeholder-[#8a857d] text-sm focus:outline-none focus:border-[#e5c789] transition-colors"
+                          required
+                        />
+                      </div>
+                    )}
+
+                    {/* Any other arbitrary text fields in gemData */}
+                    {Object.entries(gemData).map(([key, val]) => {
+                      if (
+                        ["name", "category", "price", "caratWeight", "hardness", "inStock", "dimensions"].includes(key)
+                      ) {
+                        return null;
+                      }
+                      return (
+                        <div key={key} className="space-y-1.5">
+                          <label className="block text-xs uppercase tracking-wider font-medium text-[#c9c4ba]">
+                            {key.charAt(0).toUpperCase() + key.slice(1)}
+                          </label>
+                          <input
+                            name={key}
+                            type="text"
+                            placeholder={`Enter ${key}`}
+                            value={val}
+                            onChange={handleGemInput}
+                            className="w-full p-3 bg-black border border-[#e5c789]/25 rounded-xl text-[#f7f3eb] placeholder-[#8a857d] text-sm focus:outline-none focus:border-[#e5c789] transition-colors"
+                          />
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* 2. Gemological & Financial Metrics */}
+                <div className="p-6 rounded-2xl bg-[#141311] border border-[#e5c789]/20 space-y-4">
+                  <h3 className="text-xs uppercase tracking-widest font-semibold text-[#e5c789] flex items-center gap-2">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#e5c789]" />
+                    2. Valuation & Weight
+                  </h3>
+
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    {/* Price */}
+                    {"price" in gemData && (
+                      <div className="space-y-1.5">
+                        <label className="block text-xs uppercase tracking-wider font-medium text-[#c9c4ba]">
+                          Price (USD)
+                        </label>
+                        <div className="relative">
+                          <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#e5c789] text-sm font-semibold">
+                            $
+                          </span>
+                          <input
+                            name="price"
+                            type="number"
+                            placeholder="0.00"
+                            value={gemData.price}
+                            onChange={handleGemInput}
+                            className="w-full pl-8 pr-3 py-3 bg-black border border-[#e5c789]/25 rounded-xl text-[#f7f3eb] placeholder-[#8a857d] text-sm focus:outline-none focus:border-[#e5c789] transition-colors"
+                          />
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Carat Weight */}
+                    {"caratWeight" in gemData && (
+                      <div className="space-y-1.5">
+                        <label className="block text-xs uppercase tracking-wider font-medium text-[#c9c4ba]">
+                          Carat (ct)
+                        </label>
+                        <div className="relative">
+                          <input
+                            name="caratWeight"
+                            type="number"
+                            step="0.01"
+                            placeholder="0.00"
+                            value={gemData.caratWeight}
+                            onChange={handleGemInput}
+                            className="w-full p-3 bg-black border border-[#e5c789]/25 rounded-xl text-[#f7f3eb] placeholder-[#8a857d] text-sm focus:outline-none focus:border-[#e5c789] transition-colors"
+                          />
+                          <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#8a857d] text-xs">
+                            ct
+                          </span>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Hardness */}
+                    {"hardness" in gemData && (
+                      <div className="space-y-1.5">
+                        <label className="block text-xs uppercase tracking-wider font-medium text-[#c9c4ba]">
+                          Mohs Hardness
+                        </label>
+                        <input
+                          name="hardness"
+                          type="number"
+                          step="0.5"
+                          placeholder="e.g. 9"
+                          value={gemData.hardness}
+                          onChange={handleGemInput}
+                          className="w-full p-3 bg-black border border-[#e5c789]/25 rounded-xl text-[#f7f3eb] placeholder-[#8a857d] text-sm focus:outline-none focus:border-[#e5c789] transition-colors"
+                        />
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* 3. Dimensions Composite Bar */}
+                {gemData.dimensions && (
+                  <div className="p-6 rounded-2xl bg-[#141311] border border-[#e5c789]/20 space-y-4">
+                    <h3 className="text-xs uppercase tracking-widest font-semibold text-[#e5c789] flex items-center gap-2">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#e5c789]" />
+                      3. Physical Dimensions (L × W × D in mm)
+                    </h3>
+
+                    <div className="grid grid-cols-3 gap-3 sm:gap-4 bg-black p-3 rounded-xl border border-[#e5c789]/20">
+                      {["length", "width", "depth"].map((dim) => (
+                        <div key={dim} className="space-y-1">
+                          <span className="text-[10px] uppercase tracking-wider text-[#8a857d] block font-semibold">
+                            {dim}
+                          </span>
+                          <div className="relative">
+                            <input
+                              name={dim}
+                              type="number"
+                              step="0.01"
+                              placeholder="0.00"
+                              value={gemData.dimensions[dim]}
+                              onChange={handleGemInput}
+                              className="w-full bg-[#141311] border border-[#e5c789]/25 rounded-lg px-2.5 py-2 text-xs text-[#f7f3eb] focus:outline-none focus:border-[#e5c789]"
+                            />
+                            <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-[#8a857d]">
+                              mm
+                            </span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* ACTION BUTTONS BAR */}
+            <div className="flex flex-wrap items-center justify-between gap-4 pt-6 border-t border-[#e5c789]/15">
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={addGem}
+                  disabled={isLoading}
+                  className="cursor-pointer px-7 py-3 rounded-full bg-[#e5c789] hover:bg-[#d8b772] disabled:opacity-50 text-black font-semibold text-xs tracking-widest uppercase transition-all shadow-lg hover:shadow-[0_0_20px_rgba(229,199,137,0.3)] hover:scale-105 active:scale-95"
+                >
+                  {isLoading ? "Saving Record..." : "✦ Save Gemstone"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowTable(true)}
+                  className="cursor-pointer px-5 py-3 rounded-full bg-[#141311] border border-[#e5c789]/25 hover:border-[#e5c789] text-[#e5c789] text-xs font-semibold tracking-wider uppercase transition-all"
+                >
+                  View Gem Table ({gems.length})
+                </button>
+              </div>
+
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={fetchGems}
+                  disabled={isLoading}
+                  className="cursor-pointer px-4 py-2.5 rounded-full bg-[#141311] border border-[#e5c789]/20 hover:border-[#e5c789] text-[#c9c4ba] hover:text-[#f7f3eb] text-xs tracking-wider uppercase transition-all"
+                >
+                  Refresh Data
+                </button>
+                <button
+                  type="button"
+                  onClick={resetGemForm}
+                  className="cursor-pointer px-4 py-2.5 rounded-full bg-white/5 border border-white/10 hover:border-white/30 text-[#8a857d] hover:text-red-400 text-xs tracking-wider uppercase transition-all"
+                >
+                  Clear
+                </button>
+              </div>
+            </div>
+          </form>
         </div>
       )}
 
-      {/* GEMS TABLE */}
-      {showGemsForm && showGemsTable && (
-        <div className="mt-10">
-          <div className="flex justify-between items-center mb-4">
-            <h2 className="text-xl font-semibold text-blue-700">Gems Table ({gems.length} items)</h2>
-            <button 
-              onClick={fetchGems}
-              disabled={isLoading}
-              className="bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white px-3 py-1 rounded text-sm"
+      {/* ================= JEWELRY FORM (STUDIO STRUCTURE) ================= */}
+      {!showGemsForm && !showTable && (
+        <div className="bg-[#0b0b0d] rounded-2xl border border-[#e5c789]/20 p-6 sm:p-8 lg:p-10 shadow-2xl">
+          {/* Header Bar */}
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8 pb-5 border-b border-[#e5c789]/15">
+            <div>
+              <div className="flex items-center gap-2 mb-1">
+                <span className="w-2 h-2 rounded-full bg-[#e5c789] animate-pulse" />
+                <p className="text-[#e5c789]/85 text-xs tracking-[0.3em] uppercase font-medium">
+                  Studio Editor
+                </p>
+              </div>
+              <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#f7f3eb]">
+                Add New <span className="text-[#e5c789]">Jewelry</span>
+              </h2>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setShowTable(true)}
+              className="cursor-pointer px-4 py-2 rounded-full bg-[#141311] border border-[#e5c789]/25 hover:border-[#e5c789] text-[#e5c789] text-xs font-semibold tracking-wider uppercase transition-all duration-300 flex items-center gap-2 self-stretch sm:self-auto justify-center"
             >
-              Refresh
+              <span>View Jewelry Table</span>
+              <span className="bg-[#e5c789]/20 px-2 py-0.5 rounded-full text-[10px]">
+                {jewelry.length}
+              </span>
             </button>
           </div>
-          
+
+          <form onSubmit={(e) => e.preventDefault()}>
+            {/* 2-COLUMN STUDIO LAYOUT */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-8">
+              
+              {/* LEFT COLUMN: Multiple Media Gallery (4 Columns) */}
+              <div className="lg:col-span-5 space-y-6">
+                <div className="p-5 rounded-2xl bg-[#141311] border border-[#e5c789]/20 flex flex-col">
+                  <div className="flex items-center justify-between mb-3">
+                    <p className="text-xs uppercase tracking-wider font-semibold text-[#f7f3eb]">
+                      Jewelry Gallery
+                    </p>
+                    <span className="text-[10px] text-[#8a857d] uppercase tracking-wider">
+                      {jewelryImageFiles.length} Image(s)
+                    </span>
+                  </div>
+
+                  {/* Upload Dropzone */}
+                  <div className="relative w-full rounded-xl border-2 border-dashed border-[#e5c789]/30 bg-black/60 p-6 text-center group hover:border-[#e5c789]/60 transition-colors mb-4">
+                    <svg
+                      className="w-10 h-10 text-[#e5c789]/60 mx-auto mb-2 group-hover:scale-110 transition-transform"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={1.5}
+                        d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+                      />
+                    </svg>
+                    <p className="text-xs text-[#c9c4ba] font-medium">Click or browse to add photos</p>
+                    <p className="text-[10px] text-[#8a857d] mt-1">Select one or multiple angles</p>
+                    
+                    <input
+                      type="file"
+                      multiple
+                      onChange={handleJewelryImage}
+                      accept="image/*"
+                      className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                    />
+                  </div>
+
+                  {/* Previews Container */}
+                  {jewelryImageFiles.length > 0 && (
+                    <div className="pt-2 border-t border-[#e5c789]/15">
+                      <JewelryImagePreview
+                        files={jewelryImageFiles}
+                        onRemove={removeJewelryImage}
+                      />
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* RIGHT COLUMN: Jewelry Specifications (7 Columns) */}
+              <div className="lg:col-span-7 space-y-6">
+                
+                {/* 1. Core Identification */}
+                <div className="p-6 rounded-2xl bg-[#141311] border border-[#e5c789]/20 space-y-4">
+                  <h3 className="text-xs uppercase tracking-widest font-semibold text-[#e5c789] flex items-center gap-2">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#e5c789]" />
+                    1. Primary Details
+                  </h3>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {/* Name */}
+                    <div className="space-y-1.5">
+                      <label className="block text-xs uppercase tracking-wider font-medium text-[#c9c4ba]">
+                        Jewelry Title <span className="text-[#e5c789]">*</span>
+                      </label>
+                      <input
+                        name="name"
+                        type="text"
+                        placeholder="e.g. Celestial Solitaire Ring"
+                        value={jewelryData.name}
+                        onChange={handleJewelryInput}
+                        className="w-full p-3 bg-black border border-[#e5c789]/25 rounded-xl text-[#f7f3eb] placeholder-[#8a857d] text-sm focus:outline-none focus:border-[#e5c789] transition-colors"
+                        required
+                      />
+                    </div>
+
+                    {/* Type Dropdown */}
+                    <div className="space-y-1.5">
+                      <label className="block text-xs uppercase tracking-wider font-medium text-[#c9c4ba]">
+                        Category Type <span className="text-[#e5c789]">*</span>
+                      </label>
+                      <select
+                        name="type"
+                        value={jewelryData.type}
+                        onChange={handleJewelryInput}
+                        className="cursor-pointer w-full p-3 bg-black border border-[#e5c789]/25 rounded-xl text-[#f7f3eb] text-sm focus:outline-none focus:border-[#e5c789] transition-colors"
+                        style={{ colorScheme: "dark" }}
+                        required
+                      >
+                        <option value="">Select Category Type</option>
+                        <option value="Ring">Ring</option>
+                        <option value="Necklace">Necklace</option>
+                        <option value="Earrings">Earrings</option>
+                        <option value="Bracelet">Bracelet</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+
+                {/* 2. Materials & Custom Attributes */}
+                <div className="p-6 rounded-2xl bg-[#141311] border border-[#e5c789]/20 space-y-4">
+                  <h3 className="text-xs uppercase tracking-widest font-semibold text-[#e5c789] flex items-center gap-2">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#e5c789]" />
+                    2. Attributes & Specifications
+                  </h3>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {Object.entries(jewelryData).map(([key, val]) => {
+                      if (key === "name" || key === "type") return null;
+
+                      const isRequired = key === "category" || key === "material";
+                      return (
+                        <div key={key} className="space-y-1.5">
+                          <label className="block text-xs uppercase tracking-wider font-medium text-[#c9c4ba]">
+                            {key.charAt(0).toUpperCase() + key.slice(1)}
+                            {isRequired && <span className="text-[#e5c789]"> *</span>}
+                          </label>
+                          <input
+                            name={key}
+                            type={key === "price" ? "number" : "text"}
+                            placeholder={`Enter ${key}`}
+                            value={val}
+                            onChange={handleJewelryInput}
+                            className="w-full p-3 bg-black border border-[#e5c789]/25 rounded-xl text-[#f7f3eb] placeholder-[#8a857d] text-sm focus:outline-none focus:border-[#e5c789] transition-colors"
+                            required={isRequired}
+                          />
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* ACTION BUTTONS BAR */}
+            <div className="flex flex-wrap items-center justify-between gap-4 pt-6 border-t border-[#e5c789]/15">
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={addJewelry}
+                  disabled={isLoading}
+                  className="cursor-pointer px-7 py-3 rounded-full bg-[#e5c789] hover:bg-[#d8b772] disabled:opacity-50 text-black font-semibold text-xs tracking-widest uppercase transition-all shadow-lg hover:shadow-[0_0_20px_rgba(229,199,137,0.3)] hover:scale-105 active:scale-95"
+                >
+                  {isLoading ? "Saving Record..." : "✦ Save Jewelry"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowTable(true)}
+                  className="cursor-pointer px-5 py-3 rounded-full bg-[#141311] border border-[#e5c789]/25 hover:border-[#e5c789] text-[#e5c789] text-xs font-semibold tracking-wider uppercase transition-all"
+                >
+                  View Jewelry Table ({jewelry.length})
+                </button>
+              </div>
+
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={fetchJewelry}
+                  disabled={isLoading}
+                  className="cursor-pointer px-4 py-2.5 rounded-full bg-[#141311] border border-[#e5c789]/20 hover:border-[#e5c789] text-[#c9c4ba] hover:text-[#f7f3eb] text-xs tracking-wider uppercase transition-all"
+                >
+                  Refresh Data
+                </button>
+                <button
+                  type="button"
+                  onClick={resetJewelryForm}
+                  className="cursor-pointer px-4 py-2.5 rounded-full bg-white/5 border border-white/10 hover:border-white/30 text-[#8a857d] hover:text-red-400 text-xs tracking-wider uppercase transition-all"
+                >
+                  Clear
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* ================= GEMS TABLE ================= */}
+      {showGemsForm && showTable && (
+        <div className="bg-[#0b0b0d] rounded-2xl border border-[#e5c789]/20 p-6 sm:p-8 shadow-2xl">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6 pb-4 border-b border-[#e5c789]/15">
+            <div>
+              <p className="text-[#e5c789]/85 text-xs tracking-[0.3em] uppercase font-medium">
+                Records Management
+              </p>
+              <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#f7f3eb]">
+                Gems <span className="text-[#e5c789]">Database</span> ({gems.length})
+              </h2>
+            </div>
+            <div className="flex items-center gap-3">
+              <button
+                onClick={() => setShowTable(false)}
+                className="cursor-pointer px-4 py-2 rounded-full bg-[#141311] border border-[#e5c789]/25 hover:border-[#e5c789] text-[#e5c789] text-xs font-semibold tracking-wider uppercase transition-all"
+              >
+                ← Back to Form
+              </button>
+              <button
+                onClick={fetchGems}
+                disabled={isLoading}
+                className="cursor-pointer px-4 py-2 rounded-full bg-[#e5c789] hover:bg-[#d8b772] text-black text-xs font-semibold tracking-wider uppercase transition-all"
+              >
+                Refresh
+              </button>
+            </div>
+          </div>
+
           {gems.length === 0 ? (
-            <div className="text-center py-8 text-gray-500">
-              No gems found. Add some gems to see them here.
+            <div className="text-center py-16 bg-[#141311] rounded-xl border border-[#e5c789]/15 p-6">
+              <p className="text-[#c9c4ba] text-sm">No gems found in the database. Add some items above.</p>
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm border">
-                <thead>
-                  <tr className="bg-blue-50 text-left">
-                    <th className="p-2">Image</th>
+            <div className="overflow-x-auto rounded-xl border border-[#e5c789]/15">
+              <table className="w-full text-left text-sm text-[#c9c4ba]">
+                <thead className="bg-[#141311] text-[#e5c789] text-xs uppercase tracking-wider border-b border-[#e5c789]/15">
+                  <tr>
+                    <th className="p-3.5">Image</th>
                     {Object.keys(gemData).map((key) => (
-                      <th key={key} className="p-2 min-w-[100px]">
+                      <th key={key} className="p-3.5 whitespace-nowrap">
                         {key.charAt(0).toUpperCase() + key.slice(1)}
                       </th>
                     ))}
-                    <th className="p-2">Actions</th>
+                    <th className="p-3.5 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody>
+                <tbody className="divide-y divide-[#e5c789]/10">
                   {gems.map((gem, idx) => (
-                    <tr key={gem._id || gem.id || idx} className="border-t hover:bg-gray-50">
-                      <td className="p-2">
-                        <pre>{JSON.stringify(gem.images)}</pre>
-                        <ImageDisplay 
-                          images={gem.images} 
-                          alt="Gem" 
-                          className="w-16 h-16 object-cover rounded"
-                        />
+                    <tr key={gem._id || gem.id || idx} className="hover:bg-white/[0.02] transition-colors">
+                      <td className="p-3.5">
+                        <div className="w-14 h-14 rounded-lg overflow-hidden bg-black border border-[#e5c789]/20 flex items-center justify-center">
+                          <ImageDisplay
+                            images={gem.images}
+                            alt="Gem"
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
                       </td>
                       {Object.keys(gemData).map((key) => (
-                        <td key={key} className="p-2 max-w-[150px] truncate" title={gemsController.renderGemFieldValue(gem, key)}>
+                        <td key={key} className="p-3.5 max-w-[160px] truncate text-xs text-[#f7f3eb]/90" title={gemsController.renderGemFieldValue(gem, key)}>
                           {gemsController.renderGemFieldValue(gem, key)}
                         </td>
                       ))}
-                      <td className="p-2">
-                        <div className="flex gap-2">
-                          <button 
-                            onClick={() => deleteGem(gem._id || gem.id, idx)} 
-                            className="text-red-600 hover:underline flex items-center gap-1"
-                            title="Delete gem"
-                          >
-                            <Trash2 size={16} /> Delete
-                          </button>
-                        </div>
+                      <td className="p-3.5 text-right whitespace-nowrap">
+                        <button
+                          onClick={() => deleteGem(gem._id || gem.id, idx)}
+                          className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 hover:border-red-500/40 text-xs transition-all"
+                          title="Delete gem"
+                        >
+                          <Trash2 size={14} />
+                          <span>Delete</span>
+                        </button>
                       </td>
                     </tr>
                   ))}
@@ -611,59 +1038,82 @@ export default function AdminPanel() {
         </div>
       )}
 
-      {/* JEWELRY TABLE */}
-      {!showGemsForm && showGemsTable && (
-        <div className="mt-10">
-          <div className="flex justify-between items-center mb-4">
-            <h2 className="text-xl font-semibold text-green-700">Jewelry Table ({jewelry.length} items)</h2>
-            <button 
-              onClick={fetchJewelry}
-              disabled={isLoading}
-              className="bg-green-600 hover:bg-green-700 disabled:bg-green-400 text-white px-3 py-1 rounded text-sm"
-            >
-              Refresh
-            </button>
+      {/* ================= JEWELRY TABLE ================= */}
+      {!showGemsForm && showTable && (
+        <div className="bg-[#0b0b0d] rounded-2xl border border-[#e5c789]/20 p-6 sm:p-8 shadow-2xl">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6 pb-4 border-b border-[#e5c789]/15">
+            <div>
+              <p className="text-[#e5c789]/85 text-xs tracking-[0.3em] uppercase font-medium">
+                Records Management
+              </p>
+              <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#f7f3eb]">
+                Jewelry <span className="text-[#e5c789]">Database</span> ({jewelry.length})
+              </h2>
+            </div>
+            <div className="flex items-center gap-3">
+              <button
+                onClick={() => setShowTable(false)}
+                className="cursor-pointer px-4 py-2 rounded-full bg-[#141311] border border-[#e5c789]/25 hover:border-[#e5c789] text-[#e5c789] text-xs font-semibold tracking-wider uppercase transition-all"
+              >
+                ← Back to Form
+              </button>
+              <button
+                onClick={fetchJewelry}
+                disabled={isLoading}
+                className="cursor-pointer px-4 py-2 rounded-full bg-[#e5c789] hover:bg-[#d8b772] text-black text-xs font-semibold tracking-wider uppercase transition-all"
+              >
+                Refresh
+              </button>
+            </div>
           </div>
-          
+
           {jewelry.length === 0 ? (
-            <div className="text-center py-8 text-gray-500">
-              No jewelry found. Add some jewelry to see them here.
+            <div className="text-center py-16 bg-[#141311] rounded-xl border border-[#e5c789]/15 p-6">
+              <p className="text-[#c9c4ba] text-sm">No jewelry found in the database. Add some items above.</p>
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm border">
-                <thead>
-                  <tr className="bg-green-50 text-left">
-                    <th className="p-2">Image</th>
-                    {Object.keys(jewelryData).map((key) => <th key={key} className="p-2">{key}</th>)}
-                    <th className="p-2">Actions</th>
+            <div className="overflow-x-auto rounded-xl border border-[#e5c789]/15">
+              <table className="w-full text-left text-sm text-[#c9c4ba]">
+                <thead className="bg-[#141311] text-[#e5c789] text-xs uppercase tracking-wider border-b border-[#e5c789]/15">
+                  <tr>
+                    <th className="p-3.5">Image</th>
+                    {Object.keys(jewelryData).map((key) => (
+                      <th key={key} className="p-3.5 whitespace-nowrap">
+                        {key.charAt(0).toUpperCase() + key.slice(1)}
+                      </th>
+                    ))}
+                    <th className="p-3.5 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody>
+                <tbody className="divide-y divide-[#e5c789]/10">
                   {jewelry.map((item, idx) => (
-                    <tr key={item._id || item.id || idx} className="border-t hover:bg-gray-50">
-                      <td className="p-2">
-                        {item.image || item.images ? (
-                          <ImageDisplay 
-                            images={item.images || item.image} 
-                            alt="Jewelry" 
-                            className="w-16 h-16 object-cover rounded"
-                          />
-                        ) : (
-                          <div className="w-16 h-16 bg-gray-200 rounded flex items-center justify-center text-xs">
-                            No Image
-                          </div>
-                        )}
+                    <tr key={item._id || item.id || idx} className="hover:bg-white/[0.02] transition-colors">
+                      <td className="p-3.5">
+                        <div className="w-14 h-14 rounded-lg overflow-hidden bg-black border border-[#e5c789]/20 flex items-center justify-center">
+                          {item.image || item.images ? (
+                            <ImageDisplay
+                              images={item.images || item.image}
+                              alt="Jewelry"
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            <span className="text-[10px] text-[#8a857d]">No Image</span>
+                          )}
+                        </div>
                       </td>
                       {Object.keys(jewelryData).map((key) => (
-                        <td key={key} className="p-2">{item[key] || ''}</td>
+                        <td key={key} className="p-3.5 max-w-[160px] truncate text-xs text-[#f7f3eb]/90">
+                          {item[key] || "—"}
+                        </td>
                       ))}
-                      <td className="p-2">
-                        <button 
-                          onClick={() => deleteJewelry(item._id || item.id, idx)} 
-                          className="text-red-600 hover:underline flex items-center gap-1"
+                      <td className="p-3.5 text-right whitespace-nowrap">
+                        <button
+                          onClick={() => deleteJewelry(item._id || item.id, idx)}
+                          className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 hover:border-red-500/40 text-xs transition-all"
+                          title="Delete jewelry"
                         >
-                          <Trash2 size={16} /> Delete
+                          <Trash2 size={14} />
+                          <span>Delete</span>
                         </button>
                       </td>
                     </tr>

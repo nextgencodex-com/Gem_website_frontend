@@ -376,7 +376,7 @@ Details: ${orderData.details}`
     // Replace with your business email
     window.location.href = `mailto:your@email.com?subject=${subject}&body=${body}`;
   };
-  console.log(getImageUrl(selectedGem.images?.main || selectedGem.imageUrl));
+  // console.log(getImageUrl(selectedGem.images?.main || selectedGem.imageUrl));
 
   return (
     <div className="relative bg-white rounded-3xl shadow-xl p-6 md:p-8 lg:p-12 max-w-6xl mx-auto my-8 md:my-12 font-[Poppins]">
