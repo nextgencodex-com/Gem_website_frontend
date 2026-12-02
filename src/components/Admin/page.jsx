@@ -35,12 +35,6 @@ export default function AdminPanel() {
     loadInitialData();
   }, []);
 
-  // Redirect to login if not authenticated
-  if (typeof window !== "undefined" && !localStorage.getItem("admin-auth")) {
-    navigate("/admin/login");
-    return null;
-  }
-
   // Load initial data
   const loadInitialData = async () => {
     await Promise.all([fetchGems(), fetchJewelry()]);
