@@ -1,5 +1,8 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import AuthController from "../../controllers/AuthController";
+
+const authController = new AuthController();
 
 export default function LoginPage() {
   const [username, setUsername] = useState("");
@@ -7,13 +10,16 @@ export default function LoginPage() {
   const [error, setError] = useState("");
   const navigate = useNavigate();
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
-    if (username === "gemSite@123" && password === "gemSite@1234") {
-      localStorage.setItem("admin-auth", "true");
+    setError("");
+
+    try {
+      await authController.login(username, password);
+      localStorage.setItem("admin-auth", "true"); // Existing route guard support
       navigate("/admin");
-    } else {
-      setError("Invalid credentials");
+    } catch (err) {
+      setError(err.message || "Invalid credentials");
     }
   };
 
