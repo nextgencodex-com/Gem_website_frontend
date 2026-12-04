@@ -1,16 +1,25 @@
 const BASE_URL = "http://localhost:3000/api";
 
 // Non-public (admin protected) endpoints 3
-const PROTECTED_ENDPOINTS = ["/gems/create", "/gems/update", "/gems/delete"];
+const PROTECTED_ROUTES = [
+  { method: "POST", path: "/gems" },
+  { method: "PUT", path: "/gems" },
+  { method: "DELETE", path: "/gems" },
+];
 
 export async function apiRequest(url, options = {}) {
-  const isProtected = PROTECTED_ENDPOINTS.some((path) => url.includes(path));
+  const method = (options.method || "GET").toUpperCase();
+  const isProtected = PROTECTED_ROUTES.some(
+    (route) => route.method === method && url.includes(route.path)
+  );
 
   // 1. Request part (attach accessToken if protected)
-  const headers = {
-    "Content-Type": "application/json",
-    ...options.headers,
-  };
+  const headers = { ...options.headers };
+
+  // Set JSON header only when not sending FormData (image upload)
+  if (!(options.body instanceof FormData)) {
+    headers["Content-Type"] = "application/json";
+  }
 
   const token = localStorage.getItem("accessToken");
   if (token && isProtected) {
@@ -44,6 +53,8 @@ export async function apiRequest(url, options = {}) {
     } catch (error) {
       localStorage.removeItem("accessToken");
       localStorage.removeItem("refreshToken");
+      localStorage.removeItem("admin");
+      localStorage.removeItem("admin-auth");
       window.location.href = "/login";
       throw error;
     }
