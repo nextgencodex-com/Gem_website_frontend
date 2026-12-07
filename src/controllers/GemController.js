@@ -71,7 +71,6 @@ class GemController {
     return result.data;
   }
 
-  // Fetches all gems for a table
   async fetchGems(page = 1, limit = 50) {
     const result = await apiRequest(`/gems?page=${page}&limit=${limit}`);
     return result.data;
@@ -93,23 +92,35 @@ class GemController {
   }
 
   // Updates an existing gem by sending a PUT request with the updated gem data and an optional image file
-  async updateGem(id, gemData, imageFiles = []) {
+  async updateJewelry(
+    id,
+    jewelryData,
+    jewelryImageFiles = [],
+    existingImages = null,
+  ) {
     const formData = new FormData();
 
-    Object.entries(gemData).forEach(([key, value]) => {
-      if (key === "dimensions") {
-        formData.append("dimensions", JSON.stringify(value));
-      } else if (value !== undefined && value !== null) {
+    Object.entries(jewelryData).forEach(([key, value]) => {
+      if (value !== undefined && value !== null) {
         formData.append(key, value);
       }
     });
 
-    const imageFile = Array.isArray(imageFiles) ? imageFiles[0] : imageFiles;
-    if (imageFile) {
-      formData.append("image", imageFile);
+    if (existingImages !== null) {
+      formData.append("existingImages", JSON.stringify(existingImages));
     }
 
-    const result = await apiRequest(`/gems/${id}`, {
+    const files = Array.isArray(jewelryImageFiles)
+      ? jewelryImageFiles
+      : jewelryImageFiles
+        ? [jewelryImageFiles]
+        : [];
+
+    files.forEach((file) => {
+      formData.append("images", file);
+    });
+
+    const result = await apiRequest(`/jewelry/${id}`, {
       method: "PUT",
       body: formData,
     });

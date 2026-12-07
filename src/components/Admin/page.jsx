@@ -28,6 +28,7 @@ export default function AdminPanel() {
     ...jewelryController.getInitialJewelryData(),
   });
 
+  // Pagination state for gems
   const [gemPage, setGemPage] = useState(1);
   const [gemPagination, setGemPagination] = useState({
     total: 0,
@@ -35,12 +36,29 @@ export default function AdminPanel() {
     totalPages: 1,
   });
 
+  // Pagination state for jewelry
+  const [jewelryPage, setJewelryPage] = useState(1);
+  const [jewelryPagination, setJewelryPagination] = useState({
+    total: 0,
+    page: 1,
+    totalPages: 1,
+  });
+
+  // State for editing gems
   const [editingGem, setEditingGem] = useState(null);
   const [editGemData, setEditGemData] = useState(
     gemsController.getInitialGemData(),
   );
   const [editGemImage, setEditGemImage] = useState(null);
   const [editGemImageFile, setEditGemImageFile] = useState(null);
+
+  // State for editing jewelry
+  const [editingJewelry, setEditingJewelry] = useState(null);
+  const [editJewelryData, setEditJewelryData] = useState(
+    jewelryController.getInitialJewelryData(),
+  );
+  const [editJewelryImages, setEditJewelryImages] = useState([]);
+  const [editJewelryImageFiles, setEditJewelryImageFiles] = useState([]);
 
   // Load data when component mounts
   useEffect(() => {
@@ -58,7 +76,7 @@ export default function AdminPanel() {
     try {
       setIsLoading(true);
       const { gems: gemsData, pagination } =
-        await gemsController.fetchGemsPaginated(targetPage, 10);
+        await gemsController.fetchGemsPaginated(targetPage, 4);
       setGems(gemsData);
       setGemPagination(pagination);
       setGemPage(pagination.page);
@@ -69,17 +87,18 @@ export default function AdminPanel() {
     }
   };
 
-  // Post jewelry data to API
-
   // Fetch jewelry data
-  const fetchJewelry = async () => {
+  const fetchJewelry = async (page = jewelryPage) => {
+    const targetPage = typeof page === "number" ? page : jewelryPage;
     try {
       setIsLoading(true);
-      const jewelryData = await jewelryController.fetchJewelry();
-      setJewelry(jewelryData);
+      const { jewelry: jewelryList, pagination } =
+        await jewelryController.fetchJewelryPaginated(targetPage, 4);
+      setJewelry(jewelryList || []);
+      setJewelryPagination(pagination);
+      setJewelryPage(pagination.page);
     } catch (error) {
       console.error("Error fetching jewelry:", error);
-      // alert('Error loading jewelry: ' + error.message);
     } finally {
       setIsLoading(false);
     }
@@ -188,7 +207,7 @@ export default function AdminPanel() {
     }
     try {
       setIsLoading(true);
-      await jewelryController.postJewelry(jewelryData, jewelryImageFiles);
+      await jewelryController.addJewelry(jewelryData, jewelryImageFiles);
       alert("Jewelry successfully added!");
       resetJewelryForm();
       await fetchJewelry();
@@ -199,6 +218,8 @@ export default function AdminPanel() {
       setIsLoading(false);
     }
   };
+
+  
 
   // Delete gem
   const deleteGem = async (gemId) => {
@@ -212,7 +233,8 @@ export default function AdminPanel() {
       alert("Gem deleted successfully");
 
       // Move to previous page if the last gem on current page was deleted
-      const targetPage = gems.length === 1 && gemPage > 1 ? gemPage - 1 : gemPage;
+      const targetPage =
+        gems.length === 1 && gemPage > 1 ? gemPage - 1 : gemPage;
       await fetchGems(targetPage);
     } catch (error) {
       console.error("Error deleting gem:", error);
@@ -223,22 +245,25 @@ export default function AdminPanel() {
   };
 
   // Delete jewelry
-  const deleteJewelry = async (jewelryId, index) => {
+  const deleteJewelry = async (jewelryId) => {
     if (!confirm("Are you sure you want to delete this jewelry?")) {
       return;
     }
+
     try {
-      if (jewelryId) {
-        await jewelryController.deleteJewelry(jewelryId);
-        await fetchJewelry();
-      } else {
-        const newJewelry = jewelryController.deleteJewelryLocal(jewelry, index);
-        setJewelry(newJewelry);
-      }
+      setIsLoading(true);
+      await jewelryController.deleteJewelry(jewelryId);
       alert("Jewelry deleted successfully");
+
+      // Move to previous page if the last item on current page was deleted
+      const targetPage =
+        jewelry.length === 1 && jewelryPage > 1 ? jewelryPage - 1 : jewelryPage;
+      await fetchJewelry(targetPage);
     } catch (error) {
       console.error("Error deleting jewelry:", error);
       alert("Error deleting jewelry: " + error.message);
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -333,6 +358,84 @@ export default function AdminPanel() {
     } catch (error) {
       console.error("Update gem error:", error);
       alert("Error updating gem: " + error.message);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+
+  const openEditJewelryModal = (item) => {
+    setEditingJewelry(item);
+    setEditJewelryData({
+      name: item.name || "",
+      type: item.type || "",
+      category: item.category || "",
+      material: item.material || "",
+      caratWeight: item.caratWeight || "",
+      priceRange: item.priceRange || "",
+      size: item.size || "",
+      inStock: item.inStock ?? true,
+    });
+    const existingImgs = Array.isArray(item.images)
+      ? item.images
+      : item.image
+      ? [item.image]
+      : [];
+    setEditJewelryImages(existingImgs);
+    setEditJewelryImageFiles([]);
+  };
+
+  const closeEditJewelryModal = () => {
+    setEditingJewelry(null);
+    setEditJewelryImages([]);
+    setEditJewelryImageFiles([]);
+  };
+
+  const handleEditJewelryInput = (e) => {
+    setEditJewelryData((prev) => ({
+      ...prev,
+      [e.target.name]: e.target.value,
+    }));
+  };
+
+  const handleEditJewelryImages = (e) => {
+    const files = Array.from(e.target.files);
+    if (files.length > 0) {
+      setEditJewelryImageFiles((prev) => [...prev, ...files]);
+    }
+    e.target.value = "";
+  };
+
+  const removeEditExistingImage = (idx) => {
+    setEditJewelryImages((prev) => prev.filter((_, i) => i !== idx));
+  };
+
+  const removeEditNewImage = (idx) => {
+    setEditJewelryImageFiles((prev) => prev.filter((_, i) => i !== idx));
+  };
+
+  const updateJewelry = async (e) => {
+    e.preventDefault();
+    const errors = jewelryController.validateJewelryData(editJewelryData);
+    if (errors.length > 0) {
+      alert("Validation errors:\n" + errors.join("\n"));
+      return;
+    }
+
+    try {
+      setIsLoading(true);
+      await jewelryController.updateJewelry(
+        editingJewelry._id || editingJewelry.id,
+        editJewelryData,
+        editJewelryImageFiles,
+        editJewelryImages
+      );
+      alert("Jewelry updated successfully!");
+      closeEditJewelryModal();
+      await fetchJewelry(jewelryPage);
+    } catch (error) {
+      console.error("Update jewelry error:", error);
+      alert("Error updating jewelry: " + error.message);
     } finally {
       setIsLoading(false);
     }
@@ -436,7 +539,7 @@ export default function AdminPanel() {
                   Total Gems
                 </span>
                 <span className="text-lg font-serif font-bold text-[#e5c789]">
-                  {gems.length}
+                  {gemPagination.total}
                 </span>
               </div>
 
@@ -445,7 +548,7 @@ export default function AdminPanel() {
                   Total Jewelry
                 </span>
                 <span className="text-lg font-serif font-bold text-[#e5c789]">
-                  {jewelry.length}
+                  {jewelryPagination.total}
                 </span>
               </div>
             </div>
@@ -454,14 +557,28 @@ export default function AdminPanel() {
       </header>
 
       <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto relative z-10">
-        {/* Loading overlay */}
+        {/* Luxury Compact Loading Pill */}
         {isLoading && (
-          <div className="fixed inset-0 bg-black/75 backdrop-blur-sm flex items-center justify-center z-50">
-            <div className="bg-[#0b0b0d] border border-[#e5c789]/30 p-5 rounded-2xl flex items-center gap-3 shadow-2xl">
-              <div className="animate-spin rounded-full h-5 w-5 border-2 border-[#e5c789] border-t-transparent"></div>
-              <span className="text-sm text-[#f7f3eb] font-medium tracking-wide">
-                Loading...
-              </span>
+          <div className="fixed bottom-6 right-6 z-50 bg-[#0b0b0d]/95 border border-[#e5c789]/40 px-4 py-3 rounded-2xl flex items-center gap-3.5 shadow-[0_8px_30px_rgba(229,199,137,0.18)] backdrop-blur-xl">
+            <div className="relative w-8 h-8 flex items-center justify-center">
+              <div className="absolute inset-0 rounded-full border border-dashed border-[#e5c789]/60 animate-[spin_4s_linear_infinite]" />
+              <svg
+                className="w-4 h-4 text-[#e5c789] animate-pulse"
+                viewBox="0 0 24 24"
+                fill="rgba(229, 199, 137, 0.2)"
+                stroke="currentColor"
+                strokeWidth="1.6"
+              >
+                <path d="M6 3h12l4 6-10 13L2 9l4-6z" />
+              </svg>
+            </div>
+            <div>
+              <p className="text-[10px] tracking-[0.25em] uppercase text-[#e5c789] font-semibold">
+                Luxiris Studio
+              </p>
+              <p className="text-xs text-[#f7f3eb]/90 tracking-wide">
+                Syncing Collection...
+              </p>
             </div>
           </div>
         )}
@@ -943,6 +1060,34 @@ export default function AdminPanel() {
                       </div>
                     )}
                   </div>
+
+                  {/* Stock Status Card */}
+                  <div className="p-4 rounded-2xl bg-[#141311] border border-[#e5c789]/20 flex items-center justify-between">
+                    <div>
+                      <p className="text-xs font-semibold text-[#f7f3eb] uppercase tracking-wider">
+                        Availability Status
+                      </p>
+                      <p className="text-[11px] text-[#8a857d]">
+                        {(jewelryData.inStock ?? true)
+                          ? "Currently available for sale"
+                          : "Marked as Out of Stock"}
+                      </p>
+                    </div>
+                    <label className="relative inline-flex items-center cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={jewelryData.inStock ?? true}
+                        onChange={(e) =>
+                          setJewelryData((prev) => ({
+                            ...prev,
+                            inStock: e.target.checked,
+                          }))
+                        }
+                        className="sr-only peer"
+                      />
+                      <div className="w-11 h-6 bg-black border border-[#e5c789]/30 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-[#8a857d] peer-checked:after:bg-[#0b0b0d] after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#e5c789]"></div>
+                    </label>
+                  </div>
                 </div>
 
                 {/* RIGHT COLUMN: Jewelry Specifications (7 Columns) */}
@@ -1005,7 +1150,12 @@ export default function AdminPanel() {
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       {Object.entries(jewelryData).map(([key, val]) => {
-                        if (key === "name" || key === "type") return null;
+                        if (
+                          key === "name" ||
+                          key === "type" ||
+                          key === "inStock"
+                        )
+                          return null;
 
                         const isRequired =
                           key === "category" || key === "material";
@@ -1283,11 +1433,26 @@ export default function AdminPanel() {
                           <td
                             key={key}
                             className="p-3.5 max-w-[160px] truncate text-xs text-[#f7f3eb]/90"
+                            title={jewelryController.renderJewelryFieldValue(
+                              item,
+                              key,
+                            )}
                           >
-                            {item[key] || "—"}
+                            {jewelryController.renderJewelryFieldValue(
+                              item,
+                              key,
+                            )}
                           </td>
                         ))}
                         <td className="p-3.5 text-right whitespace-nowrap">
+                          <button
+                            onClick={() => openEditJewelryModal(item)}
+                            className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#e5c789]/10 hover:bg-[#e5c789]/20 text-[#e5c789] border border-[#e5c789]/25 hover:border-[#e5c789] text-xs transition-all mr-2"
+                            title="Edit jewelry"
+                          >
+                            <Pencil size={14} />
+                            <span>Edit</span>
+                          </button>
                           <button
                             onClick={() =>
                               deleteJewelry(item._id || item.id, idx)
@@ -1303,6 +1468,39 @@ export default function AdminPanel() {
                     ))}
                   </tbody>
                 </table>
+              </div>
+            )}
+            {jewelryPagination.totalPages > 1 && (
+              <div className="flex items-center justify-between mt-5 pt-4 border-t border-[#e5c789]/15">
+                <p className="text-xs text-[#8a857d]">
+                  Page{" "}
+                  <span className="text-[#e5c789] font-semibold">
+                    {jewelryPagination.page}
+                  </span>{" "}
+                  of{" "}
+                  <span className="text-[#f7f3eb]">
+                    {jewelryPagination.totalPages}
+                  </span>{" "}
+                  ({jewelryPagination.total} total)
+                </p>
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => fetchJewelry(jewelryPage - 1)}
+                    disabled={jewelryPage <= 1 || isLoading}
+                    className="cursor-pointer px-3.5 py-1.5 rounded-lg bg-[#141311] border border-[#e5c789]/25 hover:border-[#e5c789] disabled:opacity-40 text-[#e5c789] text-xs font-semibold transition-all"
+                  >
+                    ← Prev
+                  </button>
+                  <button
+                    onClick={() => fetchJewelry(jewelryPage + 1)}
+                    disabled={
+                      jewelryPage >= jewelryPagination.totalPages || isLoading
+                    }
+                    className="cursor-pointer px-3.5 py-1.5 rounded-lg bg-[#141311] border border-[#e5c789]/25 hover:border-[#e5c789] disabled:opacity-40 text-[#e5c789] text-xs font-semibold transition-all"
+                  >
+                    Next →
+                  </button>
+                </div>
               </div>
             )}
           </div>
@@ -1478,6 +1676,188 @@ export default function AdminPanel() {
                   <button
                     type="button"
                     onClick={closeEditGemModal}
+                    className="cursor-pointer px-5 py-2.5 rounded-full bg-white/5 border border-white/10 text-[#c9c4ba] text-xs uppercase"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={isLoading}
+                    className="cursor-pointer px-6 py-2.5 rounded-full bg-[#e5c789] hover:bg-[#d8b772] disabled:opacity-50 text-black font-semibold text-xs uppercase"
+                  >
+                    Save Changes
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
+
+        {/* ================= EDIT JEWELRY POPUP MODAL ================= */}
+        {editingJewelry && (
+          <div className="fixed inset-0 z-40 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+            <div className="bg-[#0b0b0d] border border-[#e5c789]/30 rounded-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl">
+              {/* Modal Header */}
+              <div className="flex items-center justify-between pb-4 mb-6 border-b border-[#e5c789]/15">
+                <div>
+                  <p className="text-[#e5c789]/80 text-xs uppercase tracking-widest">
+                    Update Record
+                  </p>
+                  <h2 className="font-serif text-2xl font-bold text-[#f7f3eb]">
+                    Edit{" "}
+                    <span className="text-[#e5c789]">
+                      {editingJewelry.name}
+                    </span>
+                  </h2>
+                </div>
+                <button
+                  type="button"
+                  onClick={closeEditJewelryModal}
+                  className="cursor-pointer w-9 h-9 rounded-full bg-[#141311] border border-[#e5c789]/25 hover:border-[#e5c789] text-[#c9c4ba] hover:text-white flex items-center justify-center"
+                >
+                  ✕
+                </button>
+              </div>
+
+              <form onSubmit={updateJewelry} className="space-y-6">
+                <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
+                  {/* Left: Images & Stock */}
+                  <div className="md:col-span-5 space-y-4">
+                    <div className="p-4 rounded-xl bg-[#141311] border border-[#e5c789]/20 text-center">
+                      {editJewelryImages.length > 0 || editJewelryImageFiles.length > 0 ? (
+                        <div className="grid grid-cols-2 gap-2 mb-3">
+                          {editJewelryImages.map((imgSrc, idx) => (
+                            <div key={`old-${idx}`} className="relative group">
+                              <img
+                                src={imgSrc}
+                                alt={`Jewelry ${idx + 1}`}
+                                className="w-full aspect-square object-cover rounded-lg border border-[#e5c789]/20"
+                              />
+                              <button
+                                type="button"
+                                onClick={() => removeEditExistingImage(idx)}
+                                className="cursor-pointer absolute top-1 right-1 bg-red-600 text-white rounded-full w-6 h-6 text-xs flex items-center justify-center opacity-80 hover:opacity-100"
+                              >
+                                ×
+                              </button>
+                            </div>
+                          ))}
+                          {editJewelryImageFiles.map((file, idx) => (
+                            <div key={`new-${idx}`} className="relative group">
+                              <img
+                                src={URL.createObjectURL(file)}
+                                alt={`New ${idx + 1}`}
+                                className="w-full aspect-square object-cover rounded-lg border border-[#e5c789]/50"
+                              />
+                              <button
+                                type="button"
+                                onClick={() => removeEditNewImage(idx)}
+                                className="cursor-pointer absolute top-1 right-1 bg-red-600 text-white rounded-full w-6 h-6 text-xs flex items-center justify-center opacity-80 hover:opacity-100"
+                              >
+                                ×
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <div className="aspect-square w-full rounded-lg bg-black border border-[#e5c789]/20 mb-3 flex items-center justify-center">
+                          <span className="text-xs text-[#8a857d]">No Images</span>
+                        </div>
+                      )}
+                      <label className="cursor-pointer block py-2 px-3 rounded-lg bg-[#e5c789]/10 hover:bg-[#e5c789]/20 border border-[#e5c789]/30 text-[#e5c789] text-xs font-semibold uppercase">
+                        + Add / Upload Images
+                        <input
+                          type="file"
+                          multiple
+                          accept="image/*"
+                          onChange={handleEditJewelryImages}
+                          className="hidden"
+                        />
+                      </label>
+                    </div>
+
+                    <div className="p-4 rounded-xl bg-[#141311] border border-[#e5c789]/20 flex items-center justify-between">
+                      <span className="text-xs font-semibold text-[#f7f3eb] uppercase">
+                        In Stock
+                      </span>
+                      <input
+                        type="checkbox"
+                        checked={editJewelryData.inStock}
+                        onChange={(e) =>
+                          setEditJewelryData((prev) => ({
+                            ...prev,
+                            inStock: e.target.checked,
+                          }))
+                        }
+                        className="w-5 h-5 accent-[#e5c789] cursor-pointer"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Right: Fields */}
+                  <div className="md:col-span-7 space-y-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-[11px] uppercase text-[#c9c4ba] mb-1">
+                          Jewelry Title *
+                        </label>
+                        <input
+                          name="name"
+                          type="text"
+                          value={editJewelryData.name}
+                          onChange={handleEditJewelryInput}
+                          className="w-full p-2.5 bg-black border border-[#e5c789]/25 rounded-lg text-[#f7f3eb] text-sm focus:outline-none focus:border-[#e5c789]"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] uppercase text-[#c9c4ba] mb-1">
+                          Category Type *
+                        </label>
+                        <select
+                          name="type"
+                          value={editJewelryData.type}
+                          onChange={handleEditJewelryInput}
+                          className="w-full p-2.5 bg-black border border-[#e5c789]/25 rounded-lg text-[#f7f3eb] text-sm focus:outline-none focus:border-[#e5c789]"
+                          style={{ colorScheme: "dark" }}
+                        >
+                          <option value="">Select Category Type</option>
+                          <option value="Ring">Ring</option>
+                          <option value="Necklace">Necklace</option>
+                          <option value="Earrings">Earrings</option>
+                          <option value="Bracelet">Bracelet</option>
+                        </select>
+                      </div>
+
+                      {[
+                        { name: "category", label: "Category *" },
+                        { name: "material", label: "Material *" },
+                        { name: "caratWeight", label: "Carat Weight" },
+                        { name: "priceRange", label: "Price Range" },
+                        { name: "size", label: "Size" },
+                      ].map(({ name, label }) => (
+                        <div key={name}>
+                          <label className="block text-[11px] uppercase text-[#c9c4ba] mb-1">
+                            {label}
+                          </label>
+                          <input
+                            name={name}
+                            type="text"
+                            value={editJewelryData[name]}
+                            onChange={handleEditJewelryInput}
+                            className="w-full p-2.5 bg-black border border-[#e5c789]/25 rounded-lg text-[#f7f3eb] text-sm focus:outline-none focus:border-[#e5c789]"
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Modal Actions */}
+                <div className="flex justify-end gap-3 pt-4 border-t border-[#e5c789]/15">
+                  <button
+                    type="button"
+                    onClick={closeEditJewelryModal}
                     className="cursor-pointer px-5 py-2.5 rounded-full bg-white/5 border border-white/10 text-[#c9c4ba] text-xs uppercase"
                   >
                     Cancel

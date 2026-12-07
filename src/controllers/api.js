@@ -5,6 +5,9 @@ const PROTECTED_ROUTES = [
   { method: "POST", path: "/gems" },
   { method: "PUT", path: "/gems" },
   { method: "DELETE", path: "/gems" },
+  { method: "POST", path: "/jewelry" },
+  { method: "PUT", path: "/jewelry" },
+  { method: "DELETE", path: "/jewelry" },
 ];
 
 export async function apiRequest(url, options = {}) {
@@ -33,6 +36,7 @@ export async function apiRequest(url, options = {}) {
 
   // 2. Response part (if 401, refresh token and retry)
   if (response.status === 401 && isProtected && !options._retry) {
+
     try {
       const refreshToken = localStorage.getItem("refreshToken");
       if (!refreshToken) throw new Error("Refresh token not found");

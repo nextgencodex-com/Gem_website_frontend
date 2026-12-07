@@ -1,180 +1,123 @@
-// controllers/JewelryController.js
+import { apiRequest } from "./api";
+
 class JewelryController {
-  constructor(baseUrl = 'http://localhost:3000') {
-    this.baseUrl = baseUrl;
+  async fetchJewelry(page = 1, limit = 50) {
+    const result = await apiRequest(`/jewelry?page=${page}&limit=${limit}`);
+    return result.data;
   }
 
-  async postJewelry(jewelryData, jewelryImageFiles) {
-    const formData = new FormData();
-    Object.entries(jewelryData).forEach(([key, value]) => {
-      formData.append(key, value);
-    });
-    jewelryImageFiles.forEach(file => {
-      formData.append('images', file);
-    });
-
-    try {
-      const response = await fetch('http://localhost:3000/api/jewelry', {
-        method: 'POST',
-        body: formData,
-      });
-      if (!response.ok) {
-        throw new Error('Failed to add jewelry');
-      }
-      const result = await response.json();
-      return result;
-    } catch (error) {
-      alert('Error adding jewelry: ' + error.message);
-      return null;
-    }
-  }
-
-  // Fetch all jewelry from API
-  async fetchJewelry() {
-    try {
-      const response = await fetch(`${this.baseUrl}/api/jewelry`, {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      });
-
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
-
-      const result = await response.json();
-      console.log('✅ Jewelry fetched:', result);
-      
-      const jewelryData = result.data || result;
-      return Array.isArray(jewelryData) ? jewelryData : [];
-      
-    } catch (error) {
-      console.error('Error fetching jewelry:', error);
-      throw error;
-    }
+  // // Fetches jewelry with pagination support, returning both the jewelry and pagination info
+  async fetchJewelryPaginated(page = 1, limit = 2) {
+    const result = await apiRequest(`/jewelry?page=${page}&limit=${limit}`);
+    return {
+      jewelry: result.data,
+      pagination: result.pagination,
+    };
   }
 
   // Add a new jewelry item
-  async addJewelry(jewelryData, jewelryImageFile) {
+  async addJewelry(jewelryData, jewelryImageFiles = []) {
     const formData = new FormData();
 
-    // Process jewelry data
-    for (const key in jewelryData) {
-      if (key === 'priceRange' && jewelryData[key]) {
-        // Handle price range if it's a special format
-        formData.append(key, jewelryData[key]);
-      } else {
-        formData.append(key, jewelryData[key]);
+    Object.entries(jewelryData).forEach(([key, value]) => {
+      if (value !== undefined && value !== null) {
+        formData.append(key, value);
       }
+    });
+
+    const files = Array.isArray(jewelryImageFiles)
+      ? jewelryImageFiles
+      : jewelryImageFiles
+        ? [jewelryImageFiles]
+        : [];
+
+    files.forEach((file) => {
+      formData.append("images", file);
+    });
+
+    const result = await apiRequest("/jewelry", {
+      method: "POST",
+      body: formData,
+    });
+
+    return result.data;
+  }
+
+  // Renders the value of a jewelry field based on its key
+  renderJewelryFieldValue(item, key) {
+    const value = item[key];
+    if (key === "inStock") return value ? "In Stock" : "Out of Stock";
+    if (key === "caratWeight" && value !== undefined && value !== "") {
+      return String(value).toLowerCase().includes("ct") ? value : `${value} ct`;
     }
+    if (value === undefined || value === null || value === "") return "—";
+    return String(value);
+  }
 
-    if (jewelryImageFile) {
-      formData.append('image', jewelryImageFile);
+  validateJewelryData(jewelryData) {
+    const errors = [];
+    if (!jewelryData.name || !jewelryData.name.trim()) {
+      errors.push("Jewelry title is required");
     }
+    if (!jewelryData.type || !jewelryData.type.trim()) {
+      errors.push("Category type is required");
+    }
+    if (!jewelryData.category || !jewelryData.category.trim()) {
+      errors.push("Category is required");
+    }
+    if (!jewelryData.material || !jewelryData.material.trim()) {
+      errors.push("Material is required");
+    }
+    return errors;
+  }
 
-    try {
-      const response = await fetch(`${this.baseUrl}/api/jewelry`, {
-        method: 'POST',
-        body: formData
-      });
+  async updateJewelry(id, jewelryData, jewelryImageFiles = []) {
+    const formData = new FormData();
 
-      const result = await response.json();
-      
-      if (response.ok) {
-        console.log('✅ Jewelry added:', result.data);
-        return result.data;
-      } else {
-        console.error(result);
-        throw new Error(result.message || 'Upload failed');
+    Object.entries(jewelryData).forEach(([key, value]) => {
+      if (value !== undefined && value !== null) {
+        formData.append(key, value);
       }
-    } catch (error) {
-      console.error('Add jewelry error:', error);
-      throw error;
-    }
+    });
+
+    const files = Array.isArray(jewelryImageFiles)
+      ? jewelryImageFiles
+      : jewelryImageFiles
+        ? [jewelryImageFiles]
+        : [];
+
+    files.forEach((file) => {
+      formData.append("images", file);
+    });
+
+    const result = await apiRequest(`/jewelry/${id}`, {
+      method: "PUT",
+      body: formData,
+    });
+
+    return result.data;
   }
 
   // Delete a jewelry item
-  async deleteJewelry(jewelryId) {
-    try {
-      const response = await fetch(`${this.baseUrl}/api/jewelry/${jewelryId}`, {
-        method: 'DELETE',
-      });
-
-      if (!response.ok) {
-        throw new Error('Failed to delete jewelry');
-      }
-
-      return true;
-    } catch (error) {
-      console.error('Error deleting jewelry:', error);
-      throw error;
-    }
-  }
-
-  // Update a jewelry item (for future use)
-  async updateJewelry(jewelryId, jewelryData, jewelryImageFile) {
-    const formData = new FormData();
-
-    // Process jewelry data
-    for (const key in jewelryData) {
-      formData.append(key, jewelryData[key]);
-    }
-
-    if (jewelryImageFile) {
-      formData.append('image', jewelryImageFile);
-    }
-
-    try {
-      const response = await fetch(`${this.baseUrl}/api/jewelry/${jewelryId}`, {
-        method: 'PUT',
-        body: formData
-      });
-
-      const result = await response.json();
-      
-      if (response.ok) {
-        console.log('✅ Jewelry updated:', result.data);
-        return result.data;
-      } else {
-        console.error(result);
-        throw new Error(result.message || 'Update failed');
-      }
-    } catch (error) {
-      console.error('Update jewelry error:', error);
-      throw error;
-    }
+  async deleteJewelry(id) {
+    const result = await apiRequest(`/jewelry/${id}`, {
+      method: "DELETE",
+    });
+    return result;
   }
 
   // Get initial jewelry data structure
   getInitialJewelryData() {
     return {
+      name: "",
       type: "",
       category: "",
       material: "",
       caratWeight: "",
       priceRange: "",
       size: "",
+      inStock: true,
     };
-  }
-
-  // Validate jewelry data before submission
-  validateJewelryData(jewelryData) {
-    const errors = [];
-    
-    if (!jewelryData.type?.trim()) {
-      errors.push('Jewelry Type is required');
-    }
-    
-    if (!jewelryData.category?.trim()) {
-      errors.push('Category is required');
-    }
-    
-    if (!jewelryData.material?.trim()) {
-      errors.push('Material is required');
-    }
-    
-    return errors;
   }
 
   // Local storage methods (for client-side only jewelry management)
@@ -193,17 +136,17 @@ class JewelryController {
     if (!imagePath) {
       return null;
     }
-    
+
     // If it's already a full URL or blob URL, return as is
-    if (imagePath.startsWith('http') || imagePath.startsWith('blob:')) {
+    if (imagePath.startsWith("http") || imagePath.startsWith("blob:")) {
       return imagePath;
     }
-    
+
     // If it starts with /, it's a relative path from public folder
-    if (imagePath.startsWith('/')) {
+    if (imagePath.startsWith("/")) {
       return `${baseUrl}${imagePath}`;
     }
-    
+
     // If it's just a filename, assume it's in uploads folder
     return `${baseUrl}/uploads/${imagePath}`;
   }
