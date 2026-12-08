@@ -1,6 +1,7 @@
 import React, { lazy, Suspense } from "react";
 import { Routes, Route, Navigate, Outlet, Link } from "react-router-dom";
 import Layout from "./components/Layout/Layout";
+import { ToastProvider } from "./components/Custom Alert/LuxuryToast";
 
 // Lazy-loaded Public Pages
 const Home = lazy(() => import("./components/Home/home"));
@@ -10,32 +11,120 @@ const Popular = lazy(() => import("./components/Popular/popular"));
 const PopularItems = lazy(() => import("./components/Popular/popularItems"));
 const Category = lazy(() => import("./components/Category/category"));
 const CategoryItems = lazy(() => import("./components/Category/categoryItems"));
-const GiftsDetails = lazy(() => import("./components/GiftsDetails/GiftsDetails"));
+const GiftsDetails = lazy(
+  () => import("./components/GiftsDetails/GiftsDetails"),
+);
 const ShoppingCart = lazy(() => import("./components/ShoppingCart"));
 const ContactUs = lazy(() => import("./components/ContactUs/ContactUs"));
 const CustomJewelleryPage = lazy(() => import("./components/custom-jewellery"));
 
 // Lazy-loaded Admin Pages
 const AdminPanel = lazy(() => import("./components/Admin/page"));
-const AddJewelryType = lazy(() => import("./components/Admin/add_jewelry_type"));
+const AddJewelryType = lazy(
+  () => import("./components/Admin/add_jewelry_type"),
+);
 const AddJewelrySpecs = lazy(() => import("./components/Admin/add_specs"));
 const LoginPage = lazy(() => import("./components/Login/LoginPage"));
 
 // Luxury Animated Gemstone Burst Loader
 const PageLoader = () => {
   const burstGems = [
-    { tx: "-72px", ty: "-64px", rot: "-45deg", size: "w-4 h-4", delay: "0s", color: "text-[#e5c789]" },
-    { tx: "76px", ty: "-58px", rot: "55deg", size: "w-3.5 h-3.5", delay: "0.08s", color: "text-[#f7f3eb]" },
-    { tx: "-82px", ty: "12px", rot: "-75deg", size: "w-3 h-3", delay: "0.14s", color: "text-[#f7f3eb]/90" },
-    { tx: "84px", ty: "18px", rot: "70deg", size: "w-4 h-4", delay: "0.05s", color: "text-[#e5c789]" },
-    { tx: "-58px", ty: "70px", rot: "-110deg", size: "w-3.5 h-3.5", delay: "0.18s", color: "text-[#e5c789]" },
-    { tx: "62px", ty: "68px", rot: "120deg", size: "w-3 h-3", delay: "0.12s", color: "text-[#f7f3eb]" },
-    { tx: "0px", ty: "-88px", rot: "25deg", size: "w-3.5 h-3.5", delay: "0.22s", color: "text-[#e5c789]" },
-    { tx: "-28px", ty: "-74px", rot: "-20deg", size: "w-2.5 h-2.5", delay: "0.55s", color: "text-[#f7f3eb]/85" },
-    { tx: "36px", ty: "-72px", rot: "35deg", size: "w-3 h-3", delay: "0.62s", color: "text-[#e5c789]" },
-    { tx: "-68px", ty: "-22px", rot: "-50deg", size: "w-2.5 h-2.5", delay: "0.68s", color: "text-[#e5c789]/90" },
-    { tx: "66px", ty: "-18px", rot: "60deg", size: "w-2.5 h-2.5", delay: "0.58s", color: "text-[#f7f3eb]" },
-    { tx: "12px", ty: "82px", rot: "160deg", size: "w-3.5 h-3.5", delay: "0.72s", color: "text-[#e5c789]" },
+    {
+      tx: "-72px",
+      ty: "-64px",
+      rot: "-45deg",
+      size: "w-4 h-4",
+      delay: "0s",
+      color: "text-[#e5c789]",
+    },
+    {
+      tx: "76px",
+      ty: "-58px",
+      rot: "55deg",
+      size: "w-3.5 h-3.5",
+      delay: "0.08s",
+      color: "text-[#f7f3eb]",
+    },
+    {
+      tx: "-82px",
+      ty: "12px",
+      rot: "-75deg",
+      size: "w-3 h-3",
+      delay: "0.14s",
+      color: "text-[#f7f3eb]/90",
+    },
+    {
+      tx: "84px",
+      ty: "18px",
+      rot: "70deg",
+      size: "w-4 h-4",
+      delay: "0.05s",
+      color: "text-[#e5c789]",
+    },
+    {
+      tx: "-58px",
+      ty: "70px",
+      rot: "-110deg",
+      size: "w-3.5 h-3.5",
+      delay: "0.18s",
+      color: "text-[#e5c789]",
+    },
+    {
+      tx: "62px",
+      ty: "68px",
+      rot: "120deg",
+      size: "w-3 h-3",
+      delay: "0.12s",
+      color: "text-[#f7f3eb]",
+    },
+    {
+      tx: "0px",
+      ty: "-88px",
+      rot: "25deg",
+      size: "w-3.5 h-3.5",
+      delay: "0.22s",
+      color: "text-[#e5c789]",
+    },
+    {
+      tx: "-28px",
+      ty: "-74px",
+      rot: "-20deg",
+      size: "w-2.5 h-2.5",
+      delay: "0.55s",
+      color: "text-[#f7f3eb]/85",
+    },
+    {
+      tx: "36px",
+      ty: "-72px",
+      rot: "35deg",
+      size: "w-3 h-3",
+      delay: "0.62s",
+      color: "text-[#e5c789]",
+    },
+    {
+      tx: "-68px",
+      ty: "-22px",
+      rot: "-50deg",
+      size: "w-2.5 h-2.5",
+      delay: "0.68s",
+      color: "text-[#e5c789]/90",
+    },
+    {
+      tx: "66px",
+      ty: "-18px",
+      rot: "60deg",
+      size: "w-2.5 h-2.5",
+      delay: "0.58s",
+      color: "text-[#f7f3eb]",
+    },
+    {
+      tx: "12px",
+      ty: "82px",
+      rot: "160deg",
+      size: "w-3.5 h-3.5",
+      delay: "0.72s",
+      color: "text-[#e5c789]",
+    },
   ];
 
   return (
@@ -126,7 +215,10 @@ const PageLoader = () => {
               strokeLinecap="round"
               strokeLinejoin="round"
             >
-              <path d="M6 3h12l4 6-10 13L2 9l4-6z" fill="rgba(229, 199, 137, 0.15)" />
+              <path
+                d="M6 3h12l4 6-10 13L2 9l4-6z"
+                fill="rgba(229, 199, 137, 0.15)"
+              />
               <path d="M2 9h20" />
               <path d="M12 22L8 9l4-6 4 6-4 13z" />
             </svg>
@@ -157,7 +249,8 @@ const PageLoader = () => {
 // Admin Route Guard with Luxury Access Denied Screen
 const RequireAdmin = () => {
   const isAuthenticated =
-    typeof window !== "undefined" && Boolean(localStorage.getItem("admin-auth"));
+    typeof window !== "undefined" &&
+    Boolean(localStorage.getItem("admin-auth"));
 
   if (!isAuthenticated) {
     return (
@@ -221,12 +314,16 @@ const RequireAdmin = () => {
             {/* Message */}
             <p className="text-[#c9c4ba] text-sm leading-relaxed mb-6">
               You do not have authorization to enter the{" "}
-              <span className="text-[#f7f3eb] font-medium">Luxiris Admin Vault</span>.
+              <span className="text-[#f7f3eb] font-medium">
+                Luxiris Admin Vault
+              </span>
+              .
             </p>
 
             {/* Security Notice Box */}
             <div className="p-3.5 rounded-xl bg-[#141311] border border-[#e5c789]/15 text-[11px] text-[#8a857d] leading-relaxed mb-7">
-              Please verify your administrator credentials to unlock management controls.
+              Please verify your administrator credentials to unlock management
+              controls.
             </div>
 
             {/* Action Buttons */}
@@ -255,34 +352,113 @@ const RequireAdmin = () => {
 
 export default function App() {
   return (
-    <Suspense fallback={<PageLoader />}>
-      <Routes>
-        {/* Public routes with Layout (Header & Footer) */}
-        <Route path="/" element={<Layout><Home /></Layout>} />
-        <Route path="/about" element={<Layout><AboutUs /></Layout>} />
-        <Route path="/gifts" element={<Layout><Gifts /></Layout>} />
-        <Route path="/popular" element={<Layout><Popular /></Layout>} />
-        <Route path="/popularItems" element={<Layout><PopularItems /></Layout>} />
-        <Route path="/category" element={<Layout><Category /></Layout>} />
-        <Route path="/categoryItems" element={<Layout><CategoryItems /></Layout>} />
-        <Route path="/GiftDetails" element={<Layout><GiftsDetails /></Layout>} />
-        <Route path="/contact" element={<Layout><ContactUs /></Layout>} />
-        <Route path="/custom-jewellery" element={<Layout><CustomJewelleryPage /></Layout>} />
-        <Route path="/shopping-cart" element={<Layout><ShoppingCart /></Layout>} />
+    <ToastProvider>
+      <Suspense fallback={<PageLoader />}>
+        <Routes>
+          {/* Public routes with Layout (Header & Footer) */}
+          <Route
+            path="/"
+            element={
+              <Layout>
+                <Home />
+              </Layout>
+            }
+          />
+          <Route
+            path="/about"
+            element={
+              <Layout>
+                <AboutUs />
+              </Layout>
+            }
+          />
+          <Route
+            path="/gifts"
+            element={
+              <Layout>
+                <Gifts />
+              </Layout>
+            }
+          />
+          <Route
+            path="/popular"
+            element={
+              <Layout>
+                <Popular />
+              </Layout>
+            }
+          />
+          <Route
+            path="/popularItems"
+            element={
+              <Layout>
+                <PopularItems />
+              </Layout>
+            }
+          />
+          <Route
+            path="/category"
+            element={
+              <Layout>
+                <Category />
+              </Layout>
+            }
+          />
+          <Route
+            path="/categoryItems"
+            element={
+              <Layout>
+                <CategoryItems />
+              </Layout>
+            }
+          />
+          <Route
+            path="/GiftDetails"
+            element={
+              <Layout>
+                <GiftsDetails />
+              </Layout>
+            }
+          />
+          <Route
+            path="/contact"
+            element={
+              <Layout>
+                <ContactUs />
+              </Layout>
+            }
+          />
+          <Route
+            path="/custom-jewellery"
+            element={
+              <Layout>
+                <CustomJewelleryPage />
+              </Layout>
+            }
+          />
+          <Route
+            path="/shopping-cart"
+            element={
+              <Layout>
+                <ShoppingCart />
+              </Layout>
+            }
+          />
 
-        {/* Admin Login (Public) */}
-        <Route path="/admin/login" element={<LoginPage />} />
+          {/* Admin Login (Public) */}
+          <Route path="/admin/login" element={<LoginPage />} />
 
-        {/* Protected Admin Routes */}
-        <Route element={<RequireAdmin />}>
-          <Route path="/admin" element={<AdminPanel />} />
-          <Route path="/admin/jtype" element={<AddJewelryType />} />
-          <Route path="/admin/jspecs" element={<AddJewelrySpecs />} />
-        </Route>
+          {/* Protected Admin Routes */}
+          <Route element={<RequireAdmin />}>
+            <Route path="/admin" element={<AdminPanel />} />
+            <Route path="/admin/jtype" element={<AddJewelryType />} />
+            <Route path="/admin/jspecs" element={<AddJewelrySpecs />} />
+          </Route>
 
-        {/* Catch all - redirect to home */}
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-    </Suspense>
+          {/* Catch all - redirect to home */}
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </Suspense>
+    </ToastProvider>
   );
 }

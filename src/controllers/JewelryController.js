@@ -94,7 +94,7 @@ class JewelryController {
       method: "PUT",
       body: formData,
     });
-
+  
     return result.data;
   }
 

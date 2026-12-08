@@ -1,6 +1,9 @@
 import React, { useState, useEffect } from "react";
 import { Pencil, Trash2 } from "lucide-react";
 import JewelryTypeController from "../../controllers/JewelryTypeController";
+import SyncLoader from "../SyncLoader";
+import { useToast } from "../Custom Alert/LuxuryToast";
+import ConfirmModal from "../Custom Alert/ConfirmModal";
 
 export default function AddJewelryType() {
   const jewelryTypeController = new JewelryTypeController();
@@ -26,6 +29,10 @@ export default function AddJewelryType() {
   const [editDescription, setEditDescription] = useState("");
   const [editImageFile, setEditImageFile] = useState(null);
   const [editPreview, setEditPreview] = useState(null);
+
+  // for custom alert
+  const { showToast } = useToast();
+  const [deleteTypeId, setDeleteTypeId] = useState(null);
 
   useEffect(() => {
     fetchTypes(1);
@@ -58,21 +65,21 @@ export default function AddJewelryType() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!type.trim() || !description.trim() || !imageFile) {
-      alert("Please fill all fields and select an image.");
+      showToast("Please fill all fields and select an image.", "error");
       return;
     }
 
     try {
       setIsLoading(true);
       await jewelryTypeController.addJewelryType(type, description, imageFile);
-      alert("Jewelry type added!");
+      showToast("Jewelry type added successfully!", "success");
       setType("");
       setDescription("");
       setImageFile(null);
       setPreview(null);
       await fetchTypes(1);
     } catch (err) {
-      alert("Error adding jewelry type: " + err.message);
+      showToast("Error adding jewelry type: " + err.message, "error");
     } finally {
       setIsLoading(false);
     }
@@ -98,7 +105,7 @@ export default function AddJewelryType() {
   const handleUpdateSubmit = async (e) => {
     e.preventDefault();
     if (!editName.trim() || !editDescription.trim()) {
-      alert("Name and description are required.");
+      showToast("Please fill all fields.", "error");
       return;
     }
 
@@ -108,29 +115,37 @@ export default function AddJewelryType() {
         editingType.id,
         editName,
         editDescription,
-        editImageFile
+        editImageFile,
       );
-      alert("Jewelry type updated!");
+      showToast("Jewelry type updated successfully!", "success");
       setEditingType(null);
       await fetchTypes(page);
     } catch (err) {
-      alert("Error updating jewelry type: " + err.message);
+      showToast("Error updating jewelry type: " + err.message, "error");
     } finally {
       setIsLoading(false);
     }
   };
 
-  // Handle deletion of a jewelry type
-  const handleDelete = async (id) => {
-    if (!confirm("Are you sure you want to delete this jewelry type?")) return;
+  // Handle deletion of a jewelry type with confirmation
+  const handleDelete = (id) => {
+    setDeleteTypeId(id);
+  };
+
+  // Confirm deletion of a jewelry type
+  const confirmDelete = async () => {
+    const id = deleteTypeId;
+    setDeleteTypeId(null);
+    if (!id) return;
+
     try {
       setIsLoading(true);
       await jewelryTypeController.deleteJewelryType(id);
-      alert("Jewelry type deleted!");
+      showToast("Jewelry type deleted successfully!", "success");
       const targetPage = typesList.length === 1 && page > 1 ? page - 1 : page;
       await fetchTypes(targetPage);
     } catch (err) {
-      alert("Error deleting jewelry type: " + err.message);
+      showToast("Error deleting jewelry type: " + err.message, "error");
     } finally {
       setIsLoading(false);
     }
@@ -257,9 +272,12 @@ export default function AddJewelryType() {
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="cursor-pointer w-full py-3.5 bg-[#e5c789] hover:bg-[#d8b772] disabled:opacity-50 text-black font-semibold text-xs tracking-widest uppercase rounded-full transition-all duration-300 shadow-lg hover:shadow-[0_0_20px_rgba(229,199,137,0.3)] hover:scale-[1.01] active:scale-[0.99]"
+                  className="cursor-pointer disabled:cursor-not-allowed w-full py-3.5 bg-[#e5c789] hover:bg-[#d8b772] disabled:opacity-50 text-black font-semibold text-xs tracking-widest uppercase rounded-full transition-all duration-300 shadow-lg hover:shadow-[0_0_20px_rgba(229,199,137,0.3)] hover:scale-[1.01] active:scale-[0.99] flex items-center justify-center gap-2.5"
                 >
-                  {isLoading ? "CREATING TYPE..." : "✦ CREATE JEWELRY TYPE"}
+                  {isLoading && (
+                    <div className="animate-spin rounded-full h-3.5 w-3.5 border-2 border-black border-t-transparent" />
+                  )}
+                  <span>✦ CREATE JEWELRY TYPE</span>
                 </button>
               </div>
             </form>
@@ -292,7 +310,9 @@ export default function AddJewelryType() {
                     />
                   ) : (
                     <div className="w-full h-full flex flex-col items-center justify-center p-4 text-center">
-                      <span className="text-2xl text-[#e5c789]/40 mb-1">💎</span>
+                      <span className="text-2xl text-[#e5c789]/40 mb-1">
+                        💎
+                      </span>
                       <span className="text-[11px] text-[#8a857d]">
                         Cover image preview will appear here
                       </span>
@@ -335,7 +355,8 @@ export default function AddJewelryType() {
                 <li className="flex items-start gap-2">
                   <span className="text-[#e5c789]">•</span>
                   <span>
-                    Descriptions help SEO ranking and appear in preview snippets.
+                    Descriptions help SEO ranking and appear in preview
+                    snippets.
                   </span>
                 </li>
               </ul>
@@ -551,6 +572,18 @@ export default function AddJewelryType() {
           </div>
         </div>
       )}
+
+      {/* LUXURY CONFIRM MODAL */}
+      <ConfirmModal
+        isOpen={Boolean(deleteTypeId)}
+        title="Delete Jewelry Type"
+        message="Are you sure you want to delete this jewelry type? This action cannot be undone."
+        onConfirm={confirmDelete}
+        onClose={() => setDeleteTypeId(null)}
+      />
+
+      {/* Luxury Compact Gem Burst Loader */}
+      <SyncLoader isLoading={isLoading} />
     </div>
   );
 }

@@ -1,6 +1,9 @@
 import React, { useState, useEffect } from "react";
 import { Pencil, Trash2 } from "lucide-react";
 import SpecController from "../../controllers/SpecController";
+import SyncLoader from "../SyncLoader";
+import { useToast } from "../Custom Alert/LuxuryToast";
+import ConfirmModal from "../Custom Alert/ConfirmModal";
 
 export default function AddJewelrySpecs() {
   const specController = new SpecController();
@@ -27,6 +30,10 @@ export default function AddJewelrySpecs() {
   const [editSpecs, setEditSpecs] = useState([]);
   const [editSpecName, setEditSpecName] = useState("");
   const [editSpecValue, setEditSpecValue] = useState("");
+
+  // for custom alert
+  const { showToast } = useToast();
+  const [deleteSpecId, setDeleteSpecId] = useState(null);
 
   const quickSpecSuggestions = [
     "Size",
@@ -147,34 +154,45 @@ export default function AddJewelrySpecs() {
   const handleUpdateSubmit = async (e) => {
     e.preventDefault();
     if (editSpecs.length === 0) {
-      alert("At least one specification is required.");
+      showToast("At least one specification is required.", "error");
       return;
     }
 
     try {
       setIsLoading(true);
-      await specController.updateSpecs(editingDoc.id, editingDoc.type, editSpecs);
-      alert("Specifications updated!");
+      await specController.updateSpecs(
+        editingDoc.id,
+        editingDoc.type,
+        editSpecs,
+      );
+      showToast("Specifications updated successfully!", "success");
       setEditingDoc(null);
       await fetchAllSpecs(page);
     } catch (err) {
-      alert("Error updating specifications: " + err.message);
+      showToast("Error updating specifications: " + err.message, "error");
     } finally {
       setIsLoading(false);
     }
   };
 
-  const handleDelete = async (id) => {
-    if (!confirm("Are you sure you want to delete these specifications?")) return;
+  const handleDelete = (id) => {
+    setDeleteSpecId(id);
+  };
+
+  const confirmDelete = async () => {
+    const id = deleteSpecId;
+    setDeleteSpecId(null); 
+    if (!id) return;
+
     try {
       setIsLoading(true);
       await specController.deleteSpecs(id);
-      alert("Specifications deleted!");
+      showToast("Specifications deleted successfully!", "success");
       const targetPage =
         savedSpecsList.length === 1 && page > 1 ? page - 1 : page;
       await fetchAllSpecs(targetPage);
     } catch (err) {
-      alert("Error deleting specifications: " + err.message);
+      showToast("Error deleting specifications: " + err.message, "error");
     } finally {
       setIsLoading(false);
     }
@@ -382,11 +400,12 @@ export default function AddJewelrySpecs() {
                 <button
                   type="submit"
                   disabled={isLoading || !selectedType || specs.length === 0}
-                  className="cursor-pointer w-full py-3.5 bg-[#e5c789] hover:bg-[#d8b772] disabled:opacity-40 disabled:pointer-events-none text-black font-semibold text-xs tracking-widest uppercase rounded-full transition-all duration-300 shadow-lg hover:shadow-[0_0_20px_rgba(229,199,137,0.3)] hover:scale-[1.01] active:scale-[0.99]"
+                  className="cursor-pointer w-full py-3.5 bg-[#e5c789] hover:bg-[#d8b772] disabled:opacity-40 disabled:pointer-events-none text-black font-semibold text-xs tracking-widest uppercase rounded-full transition-all duration-300 shadow-lg hover:shadow-[0_0_20px_rgba(229,199,137,0.3)] hover:scale-[1.01] active:scale-[0.99] flex items-center justify-center gap-2.5"
                 >
-                  {isLoading
-                    ? "SAVING SPECIFICATIONS..."
-                    : "✦ SAVE SPECIFICATIONS"}
+                  {isLoading && (
+                    <div className="animate-spin rounded-full h-3.5 w-3.5 border-2 border-black border-t-transparent" />
+                  )}
+                  <span>✦ SAVE SPECIFICATIONS</span>
                 </button>
               </div>
             </form>
@@ -679,6 +698,19 @@ export default function AddJewelrySpecs() {
           </div>
         </div>
       )}
+
+      {/* LUXURY CONFIRM MODAL */}
+      <ConfirmModal
+        isOpen={Boolean(deleteSpecId)}
+        title="Delete Specifications"
+        message="Are you sure you want to delete these specifications? This action cannot be undone."
+        onConfirm={confirmDelete}
+        onClose={() => setDeleteSpecId(null)}
+      />
+
+      {/* Luxury Compact Gem Burst Loader */}
+      <SyncLoader isLoading={isLoading} />
+      
     </div>
   );
 }

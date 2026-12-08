@@ -3,6 +3,9 @@ import { Pencil, Trash2 } from "lucide-react";
 import GemsController from "../../controllers/GemController";
 import JewelryController from "../../controllers/JewelryController";
 import { useNavigate } from "react-router-dom";
+import SyncLoader from "../SyncLoader";
+import { useToast } from "../Custom Alert/LuxuryToast";
+import ConfirmModal from "../Custom Alert/ConfirmModal";
 
 export default function AdminPanel() {
   const navigate = useNavigate();
@@ -59,6 +62,10 @@ export default function AdminPanel() {
   );
   const [editJewelryImages, setEditJewelryImages] = useState([]);
   const [editJewelryImageFiles, setEditJewelryImageFiles] = useState([]);
+
+  // for custom alert
+  const { showToast } = useToast();
+  const [deleteModal, setDeleteModal] = useState({ isOpen: false, type: "", id: "" });
 
   // Load data when component mounts
   useEffect(() => {
@@ -181,19 +188,19 @@ export default function AdminPanel() {
     // Validate data first
     const validationErrors = gemsController.validateGemData(gemData);
     if (validationErrors.length > 0) {
-      alert("Validation errors:\n" + validationErrors.join("\n"));
+      showToast("Validation errors:\n" + validationErrors.join("\n"), "error");
       return;
     }
 
     try {
       setIsLoading(true);
       await gemsController.addGem(gemData, gemImageFile ? [gemImageFile] : []);
-      alert("Gem successfully added!");
+      showToast("Gem successfully added!", "success");
       resetGemForm();
       await fetchGems();
     } catch (error) {
       console.error("Add gem error:", error);
-      alert("Error adding gem: " + error.message);
+      showToast("Error adding gem: " + error.message, "error");
     } finally {
       setIsLoading(false);
     }
@@ -202,68 +209,64 @@ export default function AdminPanel() {
   // Add jewelry using API
   const addJewelry = async () => {
     if (jewelryImageFiles.length === 0) {
-      alert("Please select at least one image for the jewelry.");
+      showToast("Please select at least one image for the jewelry.", "error");
       return;
     }
     try {
       setIsLoading(true);
       await jewelryController.addJewelry(jewelryData, jewelryImageFiles);
-      alert("Jewelry successfully added!");
+      showToast("Jewelry successfully added!", "success");
       resetJewelryForm();
       await fetchJewelry();
     } catch (error) {
       console.error("Add jewelry error:", error);
-      alert("Error adding jewelry: " + error.message);
+      showToast("Error adding jewelry: " + error.message, "error");
     } finally {
       setIsLoading(false);
     }
   };
 
-  
-
-  // Delete gem
-  const deleteGem = async (gemId) => {
-    if (!confirm("Are you sure you want to delete this gem?")) {
-      return;
-    }
-
-    try {
-      setIsLoading(true);
-      await gemsController.deleteGem(gemId);
-      alert("Gem deleted successfully");
-
-      // Move to previous page if the last gem on current page was deleted
-      const targetPage =
-        gems.length === 1 && gemPage > 1 ? gemPage - 1 : gemPage;
-      await fetchGems(targetPage);
-    } catch (error) {
-      console.error("Error deleting gem:", error);
-      alert("Error deleting gem: " + error.message);
-    } finally {
-      setIsLoading(false);
-    }
+  // Open delete confirmation modal for gem
+  const deleteGem = (gemId) => {
+    setDeleteModal({ isOpen: true, type: "gem", id: gemId });
   };
 
-  // Delete jewelry
-  const deleteJewelry = async (jewelryId) => {
-    if (!confirm("Are you sure you want to delete this jewelry?")) {
-      return;
-    }
+  // Open delete confirmation modal for jewelry
+  const deleteJewelry = (jewelryId) => {
+    setDeleteModal({ isOpen: true, type: "jewelry", id: jewelryId });
+  };
 
-    try {
-      setIsLoading(true);
-      await jewelryController.deleteJewelry(jewelryId);
-      alert("Jewelry deleted successfully");
+  // Handle confirmation of deletion
+  const handleConfirmDelete = async () => {
+    const { type, id } = deleteModal;
+    setDeleteModal({ isOpen: false, type: "", id: "" }); 
 
-      // Move to previous page if the last item on current page was deleted
-      const targetPage =
-        jewelry.length === 1 && jewelryPage > 1 ? jewelryPage - 1 : jewelryPage;
-      await fetchJewelry(targetPage);
-    } catch (error) {
-      console.error("Error deleting jewelry:", error);
-      alert("Error deleting jewelry: " + error.message);
-    } finally {
-      setIsLoading(false);
+    if (type === "gem") {
+      try {
+        setIsLoading(true);
+        await gemsController.deleteGem(id);
+        showToast("Gem deleted successfully", "success");
+        const targetPage = gems.length === 1 && gemPage > 1 ? gemPage - 1 : gemPage;
+        await fetchGems(targetPage);
+      } catch (error) {
+        console.error("Error deleting gem:", error);
+        showToast("Error deleting gem: " + error.message, "error");
+      } finally {
+        setIsLoading(false);
+      }
+    } else if (type === "jewelry") {
+      try {
+        setIsLoading(true);
+        await jewelryController.deleteJewelry(id);
+        showToast("Jewelry deleted successfully", "success");
+        const targetPage = jewelry.length === 1 && jewelryPage > 1 ? jewelryPage - 1 : jewelryPage;
+        await fetchJewelry(targetPage);
+      } catch (error) {
+        console.error("Error deleting jewelry:", error);
+        showToast("Error deleting jewelry: " + error.message, "error");
+      } finally {
+        setIsLoading(false);
+      }
     }
   };
 
@@ -341,7 +344,7 @@ export default function AdminPanel() {
     e.preventDefault();
     const validationErrors = gemsController.validateGemData(editGemData);
     if (validationErrors.length > 0) {
-      alert("Validation errors:\n" + validationErrors.join("\n"));
+      showToast("Validation errors:\n" + validationErrors.join("\n"), "error");
       return;
     }
 
@@ -352,17 +355,16 @@ export default function AdminPanel() {
         editGemData,
         editGemImageFile ? [editGemImageFile] : [],
       );
-      alert("Gem updated successfully!");
+      showToast("Gem updated successfully!", "success");
       closeEditGemModal();
       await fetchGems(gemPage);
     } catch (error) {
       console.error("Update gem error:", error);
-      alert("Error updating gem: " + error.message);
+      showToast("Error updating gem: " + error.message, "error");
     } finally {
       setIsLoading(false);
     }
   };
-
 
   const openEditJewelryModal = (item) => {
     setEditingJewelry(item);
@@ -379,8 +381,8 @@ export default function AdminPanel() {
     const existingImgs = Array.isArray(item.images)
       ? item.images
       : item.image
-      ? [item.image]
-      : [];
+        ? [item.image]
+        : [];
     setEditJewelryImages(existingImgs);
     setEditJewelryImageFiles([]);
   };
@@ -418,7 +420,7 @@ export default function AdminPanel() {
     e.preventDefault();
     const errors = jewelryController.validateJewelryData(editJewelryData);
     if (errors.length > 0) {
-      alert("Validation errors:\n" + errors.join("\n"));
+      showToast("Validation errors:\n" + errors.join("\n"), "error");
       return;
     }
 
@@ -428,7 +430,7 @@ export default function AdminPanel() {
         editingJewelry._id || editingJewelry.id,
         editJewelryData,
         editJewelryImageFiles,
-        editJewelryImages
+        editJewelryImages,
       );
       alert("Jewelry updated successfully!");
       closeEditJewelryModal();
@@ -557,32 +559,6 @@ export default function AdminPanel() {
       </header>
 
       <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto relative z-10">
-        {/* Luxury Compact Loading Pill */}
-        {isLoading && (
-          <div className="fixed bottom-6 right-6 z-50 bg-[#0b0b0d]/95 border border-[#e5c789]/40 px-4 py-3 rounded-2xl flex items-center gap-3.5 shadow-[0_8px_30px_rgba(229,199,137,0.18)] backdrop-blur-xl">
-            <div className="relative w-8 h-8 flex items-center justify-center">
-              <div className="absolute inset-0 rounded-full border border-dashed border-[#e5c789]/60 animate-[spin_4s_linear_infinite]" />
-              <svg
-                className="w-4 h-4 text-[#e5c789] animate-pulse"
-                viewBox="0 0 24 24"
-                fill="rgba(229, 199, 137, 0.2)"
-                stroke="currentColor"
-                strokeWidth="1.6"
-              >
-                <path d="M6 3h12l4 6-10 13L2 9l4-6z" />
-              </svg>
-            </div>
-            <div>
-              <p className="text-[10px] tracking-[0.25em] uppercase text-[#e5c789] font-semibold">
-                Luxiris Studio
-              </p>
-              <p className="text-xs text-[#f7f3eb]/90 tracking-wide">
-                Syncing Collection...
-              </p>
-            </div>
-          </div>
-        )}
-
         {/* Navigation Tabs */}
         <div className="flex flex-wrap justify-center mb-8 gap-3 sm:gap-4">
           <button
@@ -1724,7 +1700,8 @@ export default function AdminPanel() {
                   {/* Left: Images & Stock */}
                   <div className="md:col-span-5 space-y-4">
                     <div className="p-4 rounded-xl bg-[#141311] border border-[#e5c789]/20 text-center">
-                      {editJewelryImages.length > 0 || editJewelryImageFiles.length > 0 ? (
+                      {editJewelryImages.length > 0 ||
+                      editJewelryImageFiles.length > 0 ? (
                         <div className="grid grid-cols-2 gap-2 mb-3">
                           {editJewelryImages.map((imgSrc, idx) => (
                             <div key={`old-${idx}`} className="relative group">
@@ -1761,7 +1738,9 @@ export default function AdminPanel() {
                         </div>
                       ) : (
                         <div className="aspect-square w-full rounded-lg bg-black border border-[#e5c789]/20 mb-3 flex items-center justify-center">
-                          <span className="text-xs text-[#8a857d]">No Images</span>
+                          <span className="text-xs text-[#8a857d]">
+                            No Images
+                          </span>
                         </div>
                       )}
                       <label className="cursor-pointer block py-2 px-3 rounded-lg bg-[#e5c789]/10 hover:bg-[#e5c789]/20 border border-[#e5c789]/30 text-[#e5c789] text-xs font-semibold uppercase">
@@ -1875,6 +1854,19 @@ export default function AdminPanel() {
           </div>
         )}
       </div>
+
+      {/* LUXURY CONFIRM MODAL */}
+      <ConfirmModal
+        isOpen={deleteModal.isOpen}
+        title={`Delete ${deleteModal.type === "gem" ? "Gemstone" : "Jewelry"}`}
+        message={`Are you sure you want to permanently delete this ${deleteModal.type}? This action cannot be undone.`}
+        onConfirm={handleConfirmDelete}
+        onClose={() => setDeleteModal({ isOpen: false, type: "", id: "" })}
+      />
+
+      {/* Luxury Compact Gem Burst Loader */}
+      <SyncLoader isLoading={isLoading} />
+      
     </div>
   );
 }
