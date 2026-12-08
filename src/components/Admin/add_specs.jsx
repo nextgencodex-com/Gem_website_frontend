@@ -1,7 +1,11 @@
 import React, { useState, useEffect } from "react";
+import { Pencil, Trash2 } from "lucide-react";
+import SpecController from "../../controllers/SpecController";
 
 export default function AddJewelrySpecs() {
-  const [types, setTypes] = useState([]);
+  const specController = new SpecController();
+
+  const [types] = useState(["Ring", "Necklace", "Earrings", "Bracelet"]);
   const [selectedType, setSelectedType] = useState("");
   const [specs, setSpecs] = useState([]);
   const [specName, setSpecName] = useState("");
@@ -9,21 +13,65 @@ export default function AddJewelrySpecs() {
   const [isLoading, setIsLoading] = useState(false);
   const [statusMessage, setStatusMessage] = useState(null);
 
-  const quickSpecSuggestions = ["Size", "Material", "Purity", "Weight", "Finish", "Stone Cut"];
+  // Table & Pagination states
+  const [savedSpecsList, setSavedSpecsList] = useState([]);
+  const [page, setPage] = useState(1);
+  const [pagination, setPagination] = useState({
+    total: 0,
+    page: 1,
+    totalPages: 1,
+  });
 
-  // Fetch jewelry types from backend (or hardcode for now)
+  // Edit Modal states
+  const [editingDoc, setEditingDoc] = useState(null);
+  const [editSpecs, setEditSpecs] = useState([]);
+  const [editSpecName, setEditSpecName] = useState("");
+  const [editSpecValue, setEditSpecValue] = useState("");
+
+  const quickSpecSuggestions = [
+    "Size",
+    "Material",
+    "Purity",
+    "Weight",
+    "Finish",
+    "Stone Cut",
+  ];
+
   useEffect(() => {
-    // Example: fetch("/api/jewelry-type").then...
-    setTypes(["Ring", "Necklace", "Earrings", "Bracelet"]);
+    fetchAllSpecs(1);
   }, []);
 
-  // Fetch existing specs for selected type
+  // Load existing specs when selecting a type
   useEffect(() => {
     if (!selectedType) return;
-    // Example: fetch(`/api/specs?type=${selectedType}`).then...
-    setSpecs([]); // Clear or load from backend
     setStatusMessage(null);
+    const loadTypeSpecs = async () => {
+      try {
+        const existing = await specController.getSpecsByType(selectedType);
+        setSpecs(existing?.specs || []);
+      } catch (err) {
+        console.error("Error loading type specs:", err);
+        setSpecs([]);
+      }
+    };
+    loadTypeSpecs();
   }, [selectedType]);
+
+  const fetchAllSpecs = async (targetPage = page) => {
+    const pageNum = typeof targetPage === "number" ? targetPage : page;
+    try {
+      setIsLoading(true);
+      const { specsList, pagination: pag } =
+        await specController.fetchSpecsPaginated(pageNum, 5);
+      setSavedSpecsList(specsList || []);
+      setPagination(pag);
+      setPage(pag.page);
+    } catch (err) {
+      console.error("Error fetching specs:", err);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   const handleAddSpec = () => {
     if (!specName.trim() || !specValue.trim()) return;
@@ -54,28 +102,79 @@ export default function AddJewelrySpecs() {
     setStatusMessage(null);
 
     try {
-      const res = await fetch("/api/specs", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ type: selectedType, specs }),
+      await specController.saveSpecs(selectedType, specs);
+      setStatusMessage({
+        type: "success",
+        text: `Specifications for ${selectedType} saved successfully!`,
       });
-      if (res.ok) {
-        setStatusMessage({
-          type: "success",
-          text: `Specifications for ${selectedType} saved successfully!`,
-        });
-        setSpecs([]);
-      } else {
-        setStatusMessage({
-          type: "error",
-          text: "Failed to save specifications. Please try again.",
-        });
-      }
-    } catch {
+      resetSpecForm();
+      await fetchAllSpecs(1);
+    } catch (err) {
       setStatusMessage({
         type: "error",
-        text: "Network error while saving specifications.",
+        text: err.message || "Failed to save specifications.",
       });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const resetSpecForm = () => {
+    setSelectedType("");
+    setSpecs([]);
+    setSpecName("");
+    setSpecValue("");
+  };
+
+  // Edit Modal handlers
+  const openEditModal = (doc) => {
+    setEditingDoc(doc);
+    setEditSpecs(doc.specs ? [...doc.specs] : []);
+    setEditSpecName("");
+    setEditSpecValue("");
+  };
+
+  const handleAddEditSpec = () => {
+    if (!editSpecName.trim() || !editSpecValue.trim()) return;
+    setEditSpecs((prev) => [
+      ...prev,
+      { name: editSpecName.trim(), value: editSpecValue.trim() },
+    ]);
+    setEditSpecName("");
+    setEditSpecValue("");
+  };
+
+  const handleUpdateSubmit = async (e) => {
+    e.preventDefault();
+    if (editSpecs.length === 0) {
+      alert("At least one specification is required.");
+      return;
+    }
+
+    try {
+      setIsLoading(true);
+      await specController.updateSpecs(editingDoc.id, editingDoc.type, editSpecs);
+      alert("Specifications updated!");
+      setEditingDoc(null);
+      await fetchAllSpecs(page);
+    } catch (err) {
+      alert("Error updating specifications: " + err.message);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleDelete = async (id) => {
+    if (!confirm("Are you sure you want to delete these specifications?")) return;
+    try {
+      setIsLoading(true);
+      await specController.deleteSpecs(id);
+      alert("Specifications deleted!");
+      const targetPage =
+        savedSpecsList.length === 1 && page > 1 ? page - 1 : page;
+      await fetchAllSpecs(targetPage);
+    } catch (err) {
+      alert("Error deleting specifications: " + err.message);
     } finally {
       setIsLoading(false);
     }
@@ -83,7 +182,6 @@ export default function AddJewelrySpecs() {
 
   return (
     <div className="min-h-screen bg-black text-[#f7f3eb] relative pb-16">
-      {/* Subtle background pattern - Champagne Gold dots */}
       <div
         className="fixed inset-0 opacity-10 pointer-events-none"
         style={{
@@ -92,7 +190,6 @@ export default function AddJewelrySpecs() {
         }}
       />
 
-      {/* Header Bar */}
       <header className="bg-[#0b0b0d] border-b border-[#e5c789]/20 shadow-2xl relative z-10 mb-10">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
@@ -116,9 +213,9 @@ export default function AddJewelrySpecs() {
         </div>
       </header>
 
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* LEFT COLUMN: Specifications Builder Form (7 Cols) */}
+          {/* LEFT COLUMN: Specifications Builder Form */}
           <div className="lg:col-span-7 bg-[#0b0b0d] rounded-2xl border border-[#e5c789]/20 p-6 sm:p-8 shadow-2xl">
             <div className="mb-6 pb-4 border-b border-[#e5c789]/15">
               <h2 className="font-serif text-xl font-bold text-[#f7f3eb]">
@@ -130,10 +227,10 @@ export default function AddJewelrySpecs() {
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-7">
-              {/* Step 1: Jewelry Type Pill Selector */}
               <div className="space-y-3">
                 <label className="block text-xs uppercase tracking-wider font-medium text-[#c9c4ba]">
-                  1. Select Jewelry Type <span className="text-[#e5c789]">*</span>
+                  1. Select Jewelry Type{" "}
+                  <span className="text-[#e5c789]">*</span>
                 </label>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   {types.map((type) => {
@@ -156,7 +253,6 @@ export default function AddJewelrySpecs() {
                 </div>
               </div>
 
-              {/* Step 2: Add New Specification */}
               <div className="p-5 rounded-2xl bg-[#141311] border border-[#e5c789]/15 space-y-4">
                 <div className="flex items-center justify-between">
                   <label className="block text-xs uppercase tracking-wider font-medium text-[#c9c4ba]">
@@ -167,7 +263,6 @@ export default function AddJewelrySpecs() {
                   </span>
                 </div>
 
-                {/* Quick Suggestions */}
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-[10px] uppercase tracking-wider text-[#8a857d] mr-1">
                     Quick Fill:
@@ -188,7 +283,6 @@ export default function AddJewelrySpecs() {
                   ))}
                 </div>
 
-                {/* Inputs Row */}
                 <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 pt-1">
                   <input
                     type="text"
@@ -221,7 +315,6 @@ export default function AddJewelrySpecs() {
                 </div>
               </div>
 
-              {/* Step 3: Current Specifications Queue */}
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="text-xs uppercase tracking-wider font-medium text-[#c9c4ba]">
@@ -241,7 +334,8 @@ export default function AddJewelrySpecs() {
                 {specs.length === 0 ? (
                   <div className="p-6 rounded-xl border border-dashed border-[#e5c789]/20 bg-[#141311]/50 text-center">
                     <p className="text-xs text-[#8a857d]">
-                      No specifications added yet. Enter a name and value above to build the list.
+                      No specifications added yet. Enter a name and value above
+                      to build the list.
                     </p>
                   </div>
                 ) : (
@@ -272,7 +366,6 @@ export default function AddJewelrySpecs() {
                 )}
               </div>
 
-              {/* Status Feedback Banner */}
               {statusMessage && (
                 <div
                   className={`p-3.5 rounded-xl text-xs font-medium text-center border ${
@@ -285,22 +378,22 @@ export default function AddJewelrySpecs() {
                 </div>
               )}
 
-              {/* Submit Button */}
               <div className="pt-2">
                 <button
                   type="submit"
                   disabled={isLoading || !selectedType || specs.length === 0}
                   className="cursor-pointer w-full py-3.5 bg-[#e5c789] hover:bg-[#d8b772] disabled:opacity-40 disabled:pointer-events-none text-black font-semibold text-xs tracking-widest uppercase rounded-full transition-all duration-300 shadow-lg hover:shadow-[0_0_20px_rgba(229,199,137,0.3)] hover:scale-[1.01] active:scale-[0.99]"
                 >
-                  {isLoading ? "SAVING SPECIFICATIONS..." : "✦ SAVE SPECIFICATIONS"}
+                  {isLoading
+                    ? "SAVING SPECIFICATIONS..."
+                    : "✦ SAVE SPECIFICATIONS"}
                 </button>
               </div>
             </form>
           </div>
 
-          {/* RIGHT COLUMN: Live Spec Sheet Preview & Guidelines (5 Cols) */}
+          {/* RIGHT COLUMN: Live Spec Sheet Preview */}
           <div className="lg:col-span-5 space-y-6 lg:sticky lg:top-8">
-            {/* Live Spec Sheet Preview */}
             <div className="bg-[#0b0b0d] rounded-2xl border border-[#e5c789]/20 p-6 shadow-2xl">
               <div className="flex items-center justify-between mb-4 pb-3 border-b border-[#e5c789]/15">
                 <p className="text-xs uppercase tracking-wider font-semibold text-[#f7f3eb]">
@@ -317,13 +410,17 @@ export default function AddJewelrySpecs() {
                     Luxiris Standards
                   </p>
                   <h3 className="font-serif text-lg font-bold text-[#f7f3eb] mt-1">
-                    {selectedType ? `${selectedType} Specifications` : "Select a Type"}
+                    {selectedType
+                      ? `${selectedType} Specifications`
+                      : "Select a Type"}
                   </h3>
                 </div>
 
                 {specs.length === 0 ? (
                   <div className="py-8 text-center">
-                    <span className="text-2xl text-[#e5c789]/40 block mb-2">✦</span>
+                    <span className="text-2xl text-[#e5c789]/40 block mb-2">
+                      ✦
+                    </span>
                     <p className="text-xs text-[#8a857d]">
                       Added attributes will preview here in real time
                     </p>
@@ -331,9 +428,16 @@ export default function AddJewelrySpecs() {
                 ) : (
                   <div className="divide-y divide-[#e5c789]/10">
                     {specs.map((spec, i) => (
-                      <div key={i} className="py-2.5 flex items-center justify-between gap-4 text-xs">
-                        <span className="text-[#8a857d] font-medium">{spec.name}</span>
-                        <span className="text-[#f7f3eb] font-semibold text-right">{spec.value}</span>
+                      <div
+                        key={i}
+                        className="py-2.5 flex items-center justify-between gap-4 text-xs"
+                      >
+                        <span className="text-[#8a857d] font-medium">
+                          {spec.name}
+                        </span>
+                        <span className="text-[#f7f3eb] font-semibold text-right">
+                          {spec.value}
+                        </span>
                       </div>
                     ))}
                   </div>
@@ -341,7 +445,6 @@ export default function AddJewelrySpecs() {
               </div>
             </div>
 
-            {/* Guidelines Card */}
             <div className="bg-[#141311] rounded-2xl border border-[#e5c789]/15 p-5 space-y-3">
               <p className="text-xs uppercase tracking-wider font-semibold text-[#e5c789] flex items-center gap-2">
                 <span>✦</span> Specification Guidelines
@@ -349,21 +452,233 @@ export default function AddJewelrySpecs() {
               <ul className="text-xs text-[#c9c4ba] space-y-2 leading-relaxed">
                 <li className="flex items-start gap-2">
                   <span className="text-[#e5c789]">•</span>
-                  <span>Separate multiple dropdown options with commas (e.g., <em>6, 7, 8, 9</em>).</span>
+                  <span>
+                    Separate multiple dropdown options with commas (e.g.,{" "}
+                    <em>6, 7, 8, 9</em>).
+                  </span>
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="text-[#e5c789]">•</span>
-                  <span>Keep attribute names consistent across similar jewelry categories.</span>
+                  <span>
+                    Keep attribute names consistent across similar jewelry
+                    categories.
+                  </span>
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="text-[#e5c789]">•</span>
-                  <span>Verify values in the Live Spec Sheet before saving to the database.</span>
+                  <span>
+                    Verify values in the Live Spec Sheet before saving to the
+                    database.
+                  </span>
                 </li>
               </ul>
             </div>
           </div>
         </div>
+
+        {/* SAVED SPECIFICATIONS TABLE + PAGINATION */}
+        <div className="bg-[#0b0b0d] rounded-2xl border border-[#e5c789]/20 p-6 sm:p-8 shadow-2xl">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6 pb-4 border-b border-[#e5c789]/15">
+            <div>
+              <p className="text-[#e5c789]/85 text-xs tracking-[0.3em] uppercase font-medium">
+                Saved Attributes
+              </p>
+              <h2 className="font-serif text-2xl font-bold text-[#f7f3eb]">
+                Jewelry <span className="text-[#e5c789]">Specifications</span> (
+                {pagination.total})
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={() => fetchAllSpecs(page)}
+              disabled={isLoading}
+              className="cursor-pointer px-4 py-2 rounded-full bg-[#e5c789] hover:bg-[#d8b772] text-black text-xs font-semibold tracking-wider uppercase transition-all"
+            >
+              Refresh
+            </button>
+          </div>
+
+          {savedSpecsList.length === 0 ? (
+            <div className="text-center py-12 bg-[#141311] rounded-xl border border-[#e5c789]/15">
+              <p className="text-[#c9c4ba] text-sm">
+                No specifications configured yet. Select a type above and save.
+              </p>
+            </div>
+          ) : (
+            <div className="overflow-x-auto rounded-xl border border-[#e5c789]/15">
+              <table className="w-full text-left text-sm text-[#c9c4ba]">
+                <thead className="bg-[#141311] text-[#e5c789] text-xs uppercase tracking-wider border-b border-[#e5c789]/15">
+                  <tr>
+                    <th className="p-3.5">Jewelry Type</th>
+                    <th className="p-3.5">Specifications</th>
+                    <th className="p-3.5 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#e5c789]/10">
+                  {savedSpecsList.map((doc) => (
+                    <tr
+                      key={doc.id}
+                      className="hover:bg-white/[0.02] transition-colors"
+                    >
+                      <td className="p-3.5 font-semibold text-[#f7f3eb] whitespace-nowrap">
+                        {doc.type}
+                      </td>
+                      <td className="p-3.5">
+                        <div className="flex flex-wrap gap-2">
+                          {(doc.specs || []).map((s, idx) => (
+                            <span
+                              key={idx}
+                              className="px-2.5 py-1 rounded-lg bg-[#141311] border border-[#e5c789]/25 text-xs"
+                            >
+                              <span className="text-[#e5c789] font-medium">
+                                {s.name}:
+                              </span>{" "}
+                              <span className="text-[#f7f3eb]">{s.value}</span>
+                            </span>
+                          ))}
+                        </div>
+                      </td>
+                      <td className="p-3.5 text-right whitespace-nowrap">
+                        <button
+                          onClick={() => openEditModal(doc)}
+                          className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#e5c789]/10 hover:bg-[#e5c789]/20 text-[#e5c789] border border-[#e5c789]/25 hover:border-[#e5c789] text-xs transition-all mr-2"
+                        >
+                          <Pencil size={14} />
+                          <span>Edit</span>
+                        </button>
+                        <button
+                          onClick={() => handleDelete(doc.id)}
+                          className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 hover:border-red-500/40 text-xs transition-all"
+                        >
+                          <Trash2 size={14} />
+                          <span>Delete</span>
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          {pagination.totalPages > 1 && (
+            <div className="flex items-center justify-between mt-5 pt-4 border-t border-[#e5c789]/15">
+              <p className="text-xs text-[#8a857d]">
+                Page{" "}
+                <span className="text-[#e5c789] font-semibold">
+                  {pagination.page}
+                </span>{" "}
+                of{" "}
+                <span className="text-[#f7f3eb]">{pagination.totalPages}</span>{" "}
+                ({pagination.total} total)
+              </p>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => fetchAllSpecs(page - 1)}
+                  disabled={page <= 1 || isLoading}
+                  className="cursor-pointer px-3.5 py-1.5 rounded-lg bg-[#141311] border border-[#e5c789]/25 hover:border-[#e5c789] disabled:opacity-40 text-[#e5c789] text-xs font-semibold transition-all"
+                >
+                  ← Prev
+                </button>
+                <button
+                  onClick={() => fetchAllSpecs(page + 1)}
+                  disabled={page >= pagination.totalPages || isLoading}
+                  className="cursor-pointer px-3.5 py-1.5 rounded-lg bg-[#141311] border border-[#e5c789]/25 hover:border-[#e5c789] disabled:opacity-40 text-[#e5c789] text-xs font-semibold transition-all"
+                >
+                  Next →
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
       </main>
+
+      {/* EDIT SPECS MODAL */}
+      {editingDoc && (
+        <div className="fixed inset-0 z-40 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-[#0b0b0d] border border-[#e5c789]/30 rounded-2xl w-full max-w-lg p-6 sm:p-8 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between pb-4 mb-5 border-b border-[#e5c789]/15">
+              <h2 className="font-serif text-xl font-bold text-[#f7f3eb]">
+                Edit <span className="text-[#e5c789]">{editingDoc.type}</span>{" "}
+                Specs
+              </h2>
+              <button
+                type="button"
+                onClick={() => setEditingDoc(null)}
+                className="cursor-pointer w-8 h-8 rounded-full bg-[#141311] border border-[#e5c789]/25 text-[#c9c4ba] hover:text-white"
+              >
+                ✕
+              </button>
+            </div>
+
+            <form onSubmit={handleUpdateSubmit} className="space-y-4">
+              <div className="grid grid-cols-12 gap-2">
+                <input
+                  type="text"
+                  placeholder="Spec Name"
+                  value={editSpecName}
+                  onChange={(e) => setEditSpecName(e.target.value)}
+                  className="col-span-5 p-2.5 bg-[#141311] border border-[#e5c789]/25 rounded-lg text-[#f7f3eb] text-xs focus:outline-none focus:border-[#e5c789]"
+                />
+                <input
+                  type="text"
+                  placeholder="Values"
+                  value={editSpecValue}
+                  onChange={(e) => setEditSpecValue(e.target.value)}
+                  className="col-span-5 p-2.5 bg-[#141311] border border-[#e5c789]/25 rounded-lg text-[#f7f3eb] text-xs focus:outline-none focus:border-[#e5c789]"
+                />
+                <button
+                  type="button"
+                  onClick={handleAddEditSpec}
+                  className="col-span-2 cursor-pointer rounded-lg bg-[#e5c789]/20 hover:bg-[#e5c789] text-[#e5c789] hover:text-black text-xs font-semibold"
+                >
+                  + Add
+                </button>
+              </div>
+
+              <ul className="space-y-2 max-h-56 overflow-y-auto">
+                {editSpecs.map((s, idx) => (
+                  <li
+                    key={idx}
+                    className="flex items-center justify-between p-2.5 rounded-lg bg-[#141311] border border-[#e5c789]/20 text-xs"
+                  >
+                    <span>
+                      <strong className="text-[#e5c789]">{s.name}:</strong>{" "}
+                      {s.value}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setEditSpecs((prev) => prev.filter((_, i) => i !== idx))
+                      }
+                      className="cursor-pointer text-red-400 hover:underline"
+                    >
+                      Remove
+                    </button>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="flex justify-end gap-3 pt-4 border-t border-[#e5c789]/15">
+                <button
+                  type="button"
+                  onClick={() => setEditingDoc(null)}
+                  className="cursor-pointer px-5 py-2 rounded-full bg-white/5 border border-white/10 text-[#c9c4ba] text-xs uppercase"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={isLoading}
+                  className="cursor-pointer px-6 py-2 rounded-full bg-[#e5c789] hover:bg-[#d8b772] disabled:opacity-50 text-black font-semibold text-xs uppercase"
+                >
+                  Save Changes
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

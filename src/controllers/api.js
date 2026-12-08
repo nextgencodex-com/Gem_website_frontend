@@ -8,6 +8,9 @@ const PROTECTED_ROUTES = [
   { method: "POST", path: "/jewelry" },
   { method: "PUT", path: "/jewelry" },
   { method: "DELETE", path: "/jewelry" },
+  { method: "POST", path: "/specs" },
+  { method: "PUT", path: "/specs" },
+  { method: "DELETE", path: "/specs" },
 ];
 
 export async function apiRequest(url, options = {}) {
