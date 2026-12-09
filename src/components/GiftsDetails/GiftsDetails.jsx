@@ -3,21 +3,6 @@ import { useNavigate, useLocation } from "react-router-dom";
 import giftsList from "../../data/giftsData";
 import { useCart } from "../cart-context"; // Adjust path as needed
 
-// Named helper to resolve image paths for other components
-// export function getImageUrl(imagePath, baseUrl = "") {
-//   if (!imagePath) return null;
-//   if (typeof imagePath !== "string") return null;
-//   // Already an absolute URL or blob
-//   if (imagePath.startsWith("http") || imagePath.startsWith("blob:")) {
-//     return imagePath;
-//   }
-//   // Absolute path from public folder
-//   if (imagePath.startsWith("/")) {
-//     return imagePath;
-//   }
-//   // Otherwise return as-is (relative path)
-//   return imagePath;
-// }
 
 const GiftsDetails = () => {
   const navigate = useNavigate();

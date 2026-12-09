@@ -1,11 +1,16 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
+import JewelryController from "../../controllers/JewelryController"; 
+import SyncLoader from "../SyncLoader"; 
 
 // Use images from the `public/images` folder via absolute paths
 
 const Category = () => {
   const navigate = useNavigate();
   const location = useLocation();
+
+  const jewelryController = new JewelryController();
+  const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
     // Scroll to a specific category section when navigation provides `scrollToId` in state
@@ -29,301 +34,54 @@ const Category = () => {
     }
   }, [location]);
 
-  const categoryItems = [
-    {
-      id: 1,
-      title: "Necklace & Pendants",
-      items: [
-        { 
-          id: 101, 
-          name: "Colar Necklace", 
-          image: "/images/collar.jpg",
-          price: 1899,
-          currency: "$",
-          description: "Elegant colar necklace that sits gracefully on the neckline. Perfect for both casual and formal occasions.",
-          sizes: ["14", "16", "18"],
-          details: "Crafted with precision. Features a comfortable fit and secure clasp.",
-          maintenance: "Store in a dry pouch. Clean with soft cloth after each wear.",
-          warranty: "1 year warranty against manufacturing defects.",
-          shipping: "Free shipping on orders over $100."
-        },
-        { 
-          id: 102, 
-          name: "Heart Pendant Necklace", 
-          image: "/images/bl 11.jpg",
-          price: 1599,
-          currency: "$",
-          description: "Romantic heart pendant necklace, a symbol of love and affection.",
-          sizes: ["16", "18", "20"],
-          details: "Beautiful heart-shaped pendant on a delicate chain.",
-          maintenance: "Avoid contact with perfumes and chemicals.",
-          warranty: "2 year warranty.",
-          shipping: "Free insured shipping."
-        },
-        { 
-          id: 103, 
-          name: "Opera Necklace", 
-          image: "/images/opera.jpg",
-          price: 2499,
-          currency: "$",
-          description: "Long opera necklace that makes a dramatic statement for formal events.",
-          sizes: ["28", "30", "32"],
-          details: "Elegant long chain design. Can be worn single or doubled.",
-          maintenance: "Store flat to prevent tangling.",
-          warranty: "1 year warranty.",
-          shipping: "Free express shipping."
-        },
-        { 
-          id: 104, 
-          name: "Cross Pendant Necklace", 
-          image: "/images/bl 14.jpg",
-          price: 1299,
-          currency: "$",
-          description: "Classic cross pendant necklace, a timeless symbol of faith.",
-          sizes: ["16", "18", "20"],
-          details: "Detailed cross design. Comfortable to wear daily.",
-          maintenance: "Polish with soft cloth. Store separately.",
-          warranty: "1 year warranty.",
-          shipping: "Free standard delivery."
-        },
-      ],
-    },
-    {
-      id: 2,
-      title: "Rings",
-      items: [
-        { 
-          id: 201, 
-          name: "Solitare Ring", 
-          image: "/images/solitare.jpg",
-          price: 2999,
-          currency: "$",
-          description: "Classic solitaire ring featuring a single stunning gemstone.",
-          sizes: ["5", "6", "7", "8", "9"],
-          details: "Timeless design. Perfect for engagements or special occasions.",
-          maintenance: "Clean with soft brush and mild soap.",
-          warranty: "Lifetime warranty.",
-          shipping: "Free insured shipping."
-        },
-        { 
-          id: 202, 
-          name: "Cocktail Ring", 
-          image: "/images/cocktail.webp",
-          price: 2199,
-          currency: "$",
-          description: "Bold cocktail ring designed to make a statement at parties and events.",
-          sizes: ["6", "7", "8", "9"],
-          details: "Eye-catching design. Premium quality materials.",
-          maintenance: "Store separately. Avoid harsh chemicals.",
-          warranty: "2 year warranty.",
-          shipping: "Free express shipping."
-        },
-        { 
-          id: 203, 
-          name: "Halo Ring", 
-          image: "/images/halo.jpg",
-          price: 3299,
-          currency: "$",
-          description: "Stunning halo ring with center stone surrounded by smaller gems.",
-          sizes: ["5", "6", "7", "8"],
-          details: "Dazzling halo design that maximizes brilliance.",
-          maintenance: "Professional cleaning recommended.",
-          warranty: "Lifetime warranty.",
-          shipping: "Free insured shipping."
-        },
-        { 
-          id: 204, 
-          name: "Promise Ring", 
-          image: "/images/promise.jpg",
-          price: 1299,
-          currency: "$",
-          description: "Meaningful promise ring to symbolize commitment and love.",
-          sizes: ["5", "6", "7", "8", "9"],
-          details: "Elegant and simple design. Perfect for promises.",
-          maintenance: "Clean with soft cloth. Store in pouch.",
-          warranty: "1 year warranty.",
-          shipping: "Free standard shipping."
-        },
-      ],
-    },
-    {
-      id: 3,
-      title: "Earrings",
-      items: [
-        { 
-          id: 301, 
-          name: "Stud Earrings", 
-          image: "/images/stud.webp",
-          price: 999,
-          currency: "$",
-          description: "Classic stud earrings for everyday elegance.",
-          sizes: ["One Size"],
-          details: "Timeless design. Secure butterfly backs.",
-          maintenance: "Clean with soft cloth. Store in pairs.",
-          warranty: "1 year warranty.",
-          shipping: "Free shipping."
-        },
-        { 
-          id: 302, 
-          name: "Dangle Earrings", 
-          image: "/images/dangle.webp",
-          price: 1499,
-          currency: "$",
-          description: "Elegant dangle earrings that move gracefully with you.",
-          sizes: ["One Size"],
-          details: "Beautiful movement. Secure french wire backs.",
-          maintenance: "Store hanging to prevent tangling.",
-          warranty: "2 year warranty.",
-          shipping: "Free delivery."
-        },
-        { 
-          id: 303, 
-          name: "Hoop Earrings", 
-          image: "/images/hoop.webp",
-          price: 1299,
-          currency: "$",
-          description: "Stylish hoop earrings in various sizes.",
-          sizes: ["Small", "Medium", "Large"],
-          details: "Lightweight. Comfortable for all-day wear.",
-          maintenance: "Store in pouch. Avoid pulling.",
-          warranty: "1 year warranty.",
-          shipping: "Free standard shipping."
-        },
-        { 
-          id: 304, 
-          name: "Cluster Earrings", 
-          image: "/images/cluster.webp",
-          price: 1799,
-          currency: "$",
-          description: "Stunning cluster earrings with multiple gems.",
-          sizes: ["One Size"],
-          details: "Sparkling cluster design. Secure closures.",
-          maintenance: "Clean gently. Store separately.",
-          warranty: "2 year warranty.",
-          shipping: "Free insured shipping."
-        },
-      ],
-    },
-    {
-      id: 4,
-      title: "Bracelets",
-      items: [
-        { 
-          id: 401, 
-          name: "Chain Bracelets", 
-          image: "/images/chainb.webp",
-          price: 899,
-          currency: "$",
-          description: "Versatile chain bracelets for daily wear.",
-          sizes: ["7", "8", "9"],
-          details: "Various chain styles. Durable construction.",
-          maintenance: "Clean with jewelry cloth.",
-          warranty: "1 year warranty.",
-          shipping: "Free shipping."
-        },
-        { 
-          id: 402, 
-          name: "Tennis Bracelets", 
-          image: "/images/tennisb.webp",
-          price: 3299,
-          currency: "$",
-          description: "Classic tennis bracelets with sparkling stones.",
-          sizes: ["6.5", "7", "7.5"],
-          details: "Continuous line of gems. Secure clasp.",
-          maintenance: "Professional cleaning recommended.",
-          warranty: "Lifetime warranty.",
-          shipping: "Free insured shipping."
-        },
-        { 
-          id: 403, 
-          name: "Link Bracelets", 
-          image: "/images/linkb.jpg",
-          price: 1499,
-          currency: "$",
-          description: "Bold link bracelets for a statement look.",
-          sizes: ["7", "8", "9"],
-          details: "Interlocking links. Modern design.",
-          maintenance: "Store flat. Avoid bending.",
-          warranty: "2 year warranty.",
-          shipping: "Free express shipping."
-        },
-        { 
-          id: 404, 
-          name: "Bangle Bracelets", 
-          image: "/images/bangleb.webp",
-          price: 1299,
-          currency: "$",
-          description: "Classic bangles that stack beautifully.",
-          sizes: ["6.5", "7", "7.5"],
-          details: "Smooth finish. Comfortable fit.",
-          maintenance: "Store in pouch. Avoid scratches.",
-          warranty: "1 year warranty.",
-          shipping: "Free standard shipping."
-        },
-      ],
-    },
-    {
-      id: 5,
-      title: "Love and Engagements",
-      items: [
-        { 
-          id: 501, 
-          name: "Forever Shine Ring", 
-          image: "/images/fsr.jpg",
-          price: 3999,
-          currency: "$",
-          description: "A stunning ring that symbolizes forever love with brilliant shine.",
-          sizes: ["5", "6", "7", "8"],
-          details: "Premium quality diamonds. Exceptional brilliance.",
-          maintenance: "Professional cleaning recommended.",
-          warranty: "Lifetime warranty.",
-          shipping: "Free express insured shipping."
-        },
-        { 
-          id: 502, 
-          name: "Royal Halo Ring", 
-          image: "/images/rhr.webp",
-          price: 4499,
-          currency: "$",
-          description: "Regal halo ring fit for royalty, featuring a magnificent center stone.",
-          sizes: ["5", "6", "7", "8"],
-          details: "Intricate halo design. Certified center stone.",
-          maintenance: "Clean with soft brush. Avoid harsh chemicals.",
-          warranty: "Lifetime warranty.",
-          shipping: "Free insured shipping."
-        },
-        { 
-          id: 503, 
-          name: "Queen Proposal Ring", 
-          image: "/images/qpr.jpg",
-          price: 5299,
-          currency: "$",
-          description: "Make her feel like a queen with this magnificent proposal ring.",
-          sizes: ["5", "6", "7", "8"],
-          details: "Exquisite craftsmanship. Premium materials.",
-          maintenance: "Store in original box. Professional cleaning.",
-          warranty: "Lifetime warranty.",
-          shipping: "Free express insured shipping."
-        },
-        { 
-          id: 504, 
-          name: "Golden Vow Ring", 
-          image: "/images/gvr.webp",
-          price: 3599,
-          currency: "$",
-          description: "Beautiful ring to celebrate your golden vows and commitment.",
-          sizes: ["5", "6", "7", "8"],
-          details: "Elegant gold design. Timeless appeal.",
-          maintenance: "Polish with gold cloth. Store separately.",
-          warranty: "2 year warranty.",
-          shipping: "Free insured shipping."
-        },
-      ],
-    },
-  ];
+
+  const [categoryItems, setCategoryItems] = useState([
+    { id: 1, title: "Rings", type: "Ring", items: [], page: 1, totalPages: 1 },
+    { id: 2, title: "Necklaces", type: "Necklace", items: [], page: 1, totalPages: 1 },
+    { id: 3, title: "Earrings", type: "Earring", items: [], page: 1, totalPages: 1 },
+    { id: 4, title: "Bracelets", type: "Bracelet", items: [], page: 1, totalPages: 1 },
+  ]);
+
+  const fetchCategoryItems = async (categoryId, type, page = 1) => {
+    try {
+      setIsLoading(true);
+      const { jewelry, pagination } =
+        await jewelryController.fetchJewelryByType(type, page, 4);
+
+      setCategoryItems((prev) =>
+        prev.map((cat) =>
+          cat.id === categoryId
+            ? {
+                ...cat,
+                items: jewelry,
+                page: pagination.page,
+                totalPages: pagination.totalPages,
+              }
+            : cat,
+        ),
+      );
+    } catch (error) {
+      console.error(`Error loading ${type}:`, error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    categoryItems.forEach((cat) => {
+      fetchCategoryItems(cat.id, cat.type, 1);
+    });
+  }, []);
 
   const handleNavigation = (item) => {
-    navigate("/categoryItems", { state: { product: item } });
+    navigate("/categoryItems", {
+      state: {
+        product: {
+          ...item,
+          image: item.images?.[0] || item.image,
+        },
+      },
+    });
   };
 
   return (
@@ -382,7 +140,7 @@ const Category = () => {
                       {/* Image Container */}
                       <div className="relative aspect-square w-full overflow-hidden bg-[#141311]">
                         <img
-                          src={item.image}
+                          src={item.images?.[0] || item.image}
                           alt={item.name}
                           className="absolute inset-0 w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-500"
                         />
@@ -438,7 +196,7 @@ const Category = () => {
                       {/* Image Container - Mobile */}
                       <div className="relative aspect-square w-full overflow-hidden bg-[#141311]">
                         <img
-                          src={item.image}
+                          src={item.images?.[0] || item.image}
                           alt={item.name}
                           className="absolute inset-0 w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-500"
                         />
@@ -482,10 +240,50 @@ const Category = () => {
                   ))}
                 </div>
               </div>
+              {/* Arrow Pagination Controls */}
+              {category.totalPages > 1 && (
+                <div className="flex items-center justify-center gap-4 pt-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      fetchCategoryItems(
+                        category.id,
+                        category.type,
+                        category.page - 1,
+                      )
+                    }
+                    disabled={category.page <= 1 || isLoading}
+                    className="cursor-pointer w-10 h-10 rounded-full bg-[#0b0b0d] border border-[#e5c789]/35 hover:border-[#e5c789] hover:bg-[#e5c789] text-[#e5c789] hover:text-black disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center transition-all"
+                  >
+                    ←
+                  </button>
+                  <span className="text-xs text-[#8a857d] tracking-wider">
+                    <span className="text-[#e5c789] font-semibold">
+                      {category.page}
+                    </span>{" "}
+                    / {category.totalPages}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      fetchCategoryItems(
+                        category.id,
+                        category.type,
+                        category.page + 1,
+                      )
+                    }
+                    disabled={category.page >= category.totalPages || isLoading}
+                    className="cursor-pointer w-10 h-10 rounded-full bg-[#0b0b0d] border border-[#e5c789]/35 hover:border-[#e5c789] hover:bg-[#e5c789] text-[#e5c789] hover:text-black disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center transition-all"
+                  >
+                    →
+                  </button>
+                </div>
+              )}
             </div>
           ))}
         </div>
       </div>
+      <SyncLoader isLoading={isLoading} />
     </section>
   );
 };
