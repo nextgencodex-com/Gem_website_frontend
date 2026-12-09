@@ -94,7 +94,7 @@ class JewelryController {
       method: "PUT",
       body: formData,
     });
-  
+
     return result.data;
   }
 
@@ -117,6 +117,17 @@ class JewelryController {
       priceRange: "",
       size: "",
       inStock: true,
+    };
+  }
+
+  // Fetch jewelry by category with pagination support
+  async fetchJewelryByCategory(category, page = 1, limit = 4) {
+    const result = await apiRequest(
+      `/jewelry/category?category=${encodeURIComponent(category)}&page=${page}&limit=${limit}`,
+    );
+    return {
+      jewelry: result.data || [],
+      pagination: result.pagination || { total: 0, page: 1, totalPages: 1 },
     };
   }
 
