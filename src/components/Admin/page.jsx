@@ -65,7 +65,11 @@ export default function AdminPanel() {
 
   // for custom alert
   const { showToast } = useToast();
-  const [deleteModal, setDeleteModal] = useState({ isOpen: false, type: "", id: "" });
+  const [deleteModal, setDeleteModal] = useState({
+    isOpen: false,
+    type: "",
+    id: "",
+  });
 
   // Load data when component mounts
   useEffect(() => {
@@ -239,14 +243,15 @@ export default function AdminPanel() {
   // Handle confirmation of deletion
   const handleConfirmDelete = async () => {
     const { type, id } = deleteModal;
-    setDeleteModal({ isOpen: false, type: "", id: "" }); 
+    setDeleteModal({ isOpen: false, type: "", id: "" });
 
     if (type === "gem") {
       try {
         setIsLoading(true);
         await gemsController.deleteGem(id);
         showToast("Gem deleted successfully", "success");
-        const targetPage = gems.length === 1 && gemPage > 1 ? gemPage - 1 : gemPage;
+        const targetPage =
+          gems.length === 1 && gemPage > 1 ? gemPage - 1 : gemPage;
         await fetchGems(targetPage);
       } catch (error) {
         console.error("Error deleting gem:", error);
@@ -259,7 +264,10 @@ export default function AdminPanel() {
         setIsLoading(true);
         await jewelryController.deleteJewelry(id);
         showToast("Jewelry deleted successfully", "success");
-        const targetPage = jewelry.length === 1 && jewelryPage > 1 ? jewelryPage - 1 : jewelryPage;
+        const targetPage =
+          jewelry.length === 1 && jewelryPage > 1
+            ? jewelryPage - 1
+            : jewelryPage;
         await fetchJewelry(targetPage);
       } catch (error) {
         console.error("Error deleting jewelry:", error);
@@ -377,6 +385,7 @@ export default function AdminPanel() {
       priceRange: item.priceRange || "",
       size: item.size || "",
       inStock: item.inStock ?? true,
+      isPopular: item.isPopular ?? true,
     });
     const existingImgs = Array.isArray(item.images)
       ? item.images
@@ -432,12 +441,12 @@ export default function AdminPanel() {
         editJewelryImageFiles,
         editJewelryImages,
       );
-      alert("Jewelry updated successfully!");
+      showToast("Jewelry updated successfully!", "success");
       closeEditJewelryModal();
       await fetchJewelry(jewelryPage);
     } catch (error) {
       console.error("Update jewelry error:", error);
-      alert("Error updating jewelry: " + error.message);
+      showToast("Error updating jewelry: " + error.message, "error");
     } finally {
       setIsLoading(false);
     }
@@ -1064,6 +1073,34 @@ export default function AdminPanel() {
                       <div className="w-11 h-6 bg-black border border-[#e5c789]/30 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-[#8a857d] peer-checked:after:bg-[#0b0b0d] after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#e5c789]"></div>
                     </label>
                   </div>
+
+                  {/* Popular Status Card */}
+                  <div className="p-4 rounded-2xl bg-[#141311] border border-[#e5c789]/20 flex items-center justify-between">
+                    <div>
+                      <p className="text-xs font-semibold text-[#f7f3eb] uppercase tracking-wider">
+                        Popular Status
+                      </p>
+                      <p className="text-[11px] text-[#8a857d]">
+                        {(jewelryData.isPopular ?? false)
+                          ? "Featured on Popular page"
+                          : "Standard catalog item"}
+                      </p>
+                    </div>
+                    <label className="relative inline-flex items-center cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={jewelryData.isPopular ?? false}
+                        onChange={(e) =>
+                          setJewelryData((prev) => ({
+                            ...prev,
+                            isPopular: e.target.checked,
+                          }))
+                        }
+                        className="sr-only peer"
+                      />
+                      <div className="w-11 h-6 bg-black border border-[#e5c789]/30 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-[#8a857d] peer-checked:after:bg-[#0b0b0d] after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#e5c789]"></div>
+                    </label>
+                  </div>
                 </div>
 
                 {/* RIGHT COLUMN: Jewelry Specifications (7 Columns) */}
@@ -1129,7 +1166,8 @@ export default function AdminPanel() {
                         if (
                           key === "name" ||
                           key === "type" ||
-                          key === "inStock"
+                          key === "inStock" ||
+                          key === "isPopular"
                         )
                           return null;
 
@@ -1771,6 +1809,23 @@ export default function AdminPanel() {
                         className="w-5 h-5 accent-[#e5c789] cursor-pointer"
                       />
                     </div>
+
+                    <div className="p-4 rounded-xl bg-[#141311] border border-[#e5c789]/20 flex items-center justify-between">
+                      <span className="text-xs font-semibold text-[#f7f3eb] uppercase">
+                        Popular
+                      </span>
+                      <input
+                        type="checkbox"
+                        checked={Boolean(editJewelryData.isPopular)}
+                        onChange={(e) =>
+                          setEditJewelryData((prev) => ({
+                            ...prev,
+                            isPopular: e.target.checked,
+                          }))
+                        }
+                        className="w-5 h-5 accent-[#e5c789] cursor-pointer"
+                      />
+                    </div>
                   </div>
 
                   {/* Right: Fields */}
@@ -1866,7 +1921,6 @@ export default function AdminPanel() {
 
       {/* Luxury Compact Gem Burst Loader */}
       <SyncLoader isLoading={isLoading} />
-      
     </div>
   );
 }

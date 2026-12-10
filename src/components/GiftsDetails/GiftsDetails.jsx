@@ -1,8 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import giftsList from "../../data/giftsData";
 import { useCart } from "../cart-context"; // Adjust path as needed
-
 
 const GiftsDetails = () => {
   const navigate = useNavigate();
@@ -443,13 +441,12 @@ const GiftsDetails = () => {
                   {product.name}
                 </h1>
                 <div className="text-2xl text-[#e5c789] font-serif font-bold pt-1">
-                  {product.currency || "$"}
-                  {(product.price ?? 0).toFixed(2)}
+                  {`$${finalPrice.toFixed(2)}`}
                 </div>
               </div>
 
               <p className="mt-4 text-sm leading-relaxed text-[#c9c4ba]">
-                {product.description}
+                {product.material}
               </p>
 
               {/* Size & Quantity Row */}

@@ -460,8 +460,7 @@ const CategoryItems = () => {
                   {product.name || product.title}
                 </h1>
                 <div className="text-2xl text-[#e5c789] font-serif font-bold pt-1">
-                  {product.currency || "$"}
-                  {(product.price ?? 0).toFixed(2)}
+                  {`$${finalPrice.toFixed(2)}`}
                 </div>
               </div>
 

@@ -47,6 +47,7 @@ class JewelryController {
   renderJewelryFieldValue(item, key) {
     const value = item[key];
     if (key === "inStock") return value ? "In Stock" : "Out of Stock";
+    if (key === "isPopular") return item.isPopular ? "Popular" : "No";
     if (key === "caratWeight" && value !== undefined && value !== "") {
       return String(value).toLowerCase().includes("ct") ? value : `${value} ct`;
     }
@@ -117,6 +118,7 @@ class JewelryController {
       priceRange: "",
       size: "",
       inStock: true,
+      isPopular: false,
     };
   }
 
@@ -135,6 +137,17 @@ class JewelryController {
   async fetchJewelryByType(type, page = 1, limit = 4) {
     const result = await apiRequest(
       `/jewelry/type?type=${encodeURIComponent(type)}&page=${page}&limit=${limit}`,
+    );
+    return {
+      jewelry: result.data || [],
+      pagination: result.pagination || { total: 0, page: 1, totalPages: 1 },
+    };
+  }
+
+  // Fetch popular jewelry with pagination support
+  async fetchPopularJewelry(page = 1, limit = 8) {
+    const result = await apiRequest(
+      `/jewelry/popular?page=${page}&limit=${limit}`,
     );
     return {
       jewelry: result.data || [],

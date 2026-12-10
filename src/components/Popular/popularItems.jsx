@@ -2,22 +2,6 @@ import React, { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useCart } from "../cart-context"; // Adjust path as needed
 
-// Named helper to resolve image paths for other components
-export function getImageUrl(imagePath, baseUrl = "") {
-  if (!imagePath) return null;
-  if (typeof imagePath !== "string") return null;
-  // Already an absolute URL or blob
-  if (imagePath.startsWith("http") || imagePath.startsWith("blob:")) {
-    return imagePath;
-  }
-  // Absolute path from public folder
-  if (imagePath.startsWith("/")) {
-    return imagePath;
-  }
-  // Otherwise return as-is (relative path)
-  return imagePath;
-}
-
 const PopularItems = () => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -35,43 +19,57 @@ const PopularItems = () => {
   useEffect(() => {
     if (productData) {
       setProduct(productData);
-      setActiveImg(productData.image || productData.images?.[0]);
-      setSize(productData.sizes?.[0] || "");
+      setActiveImg(productData.images?.[0] || productData.image);
+      setSize(productData.sizes?.[0] || productData.size || "");
     } else {
-      // Redirect back to popular if no product data
-      navigate("/most-popular");
+      navigate("/popular");
     }
   }, [productData, navigate]);
 
   // Check if product is already in cart
-  const isInCart = product && cartItems.some(item => 
-    item.id === `popular-${product.id}` || item.id === product.id
-  );
+  const isInCart =
+    product &&
+    cartItems.some(
+      (item) => item.id === `popular-${product.id}` || item.id === product.id,
+    );
 
   const handleAddToCart = () => {
     if (product) {
       const cartItem = {
         id: `popular-${product.id}`,
         title: product.name || product.title,
-        price: product.price ?? 0,
+        price: finalPrice,
         currency: product.currency ?? "$",
-        image: product.image || product.images?.[0],
+        image: product.images?.[0] || product.image,
         size: size || null,
         qty: qty,
         sizes: product.sizes || [],
-        qtyOptions: [1, 2, 3, 4, 5]
+        qtyOptions: [1, 2, 3, 4, 5],
       };
-      
+
       addToCart(cartItem);
       setAddedToCart(true);
       setShowCartMessage(true);
-      
+
       // Hide success message after 3 seconds
       setTimeout(() => {
         setShowCartMessage(false);
       }, 3000);
     }
   };
+
+  const getNumericPrice = (product) => {
+    if (product?.price) return Number(product.price);
+    const nums = String(product?.priceRange || "")
+      .replace(/,/g, "")
+      .match(/\d+(\.\d+)?/g);
+    if (!nums) return 0;
+    return nums.length > 1
+      ? (Number(nums[0]) + Number(nums[1])) / 2
+      : Number(nums[0]);
+  };
+
+  const finalPrice = getNumericPrice(product);
 
   if (!product) {
     return (
@@ -99,7 +97,11 @@ const PopularItems = () => {
           aria-label="Chat on WhatsApp"
           className="cursor-pointer w-14 h-14 md:w-16 md:h-16 bg-[#25D366] hover:bg-[#20ba59] text-white rounded-full flex items-center justify-center shadow-[0_10px_30px_rgba(37,211,102,0.45)] hover:shadow-[0_12px_35px_rgba(37,211,102,0.65)] transition-all duration-300 hover:scale-110 active:scale-95"
           onClick={() =>
-            window.open("https://wa.me/94759627589", "_blank", "noopener,noreferrer")
+            window.open(
+              "https://wa.me/94759627589",
+              "_blank",
+              "noopener,noreferrer",
+            )
           }
         >
           <svg
@@ -149,14 +151,54 @@ const PopularItems = () => {
             {/* Left: Gallery - Desktop */}
             <section className="bg-[#0b0b0d] rounded-2xl p-8 border border-[#e5c789]/20 hover:border-[#e5c789]/40 shadow-2xl transition-all duration-300">
               <div className="w-full">
+                {/* Main Image Container */}
                 <div className="relative aspect-square w-full bg-[#141311] rounded-xl overflow-hidden border border-[#e5c789]/15 group">
                   <img
-                    src={activeImg || product.image || product.images?.[0]}
-                    alt={product.name || product.title}
+                    src={activeImg || product.images?.[0] || product.image}
+                    alt={product.name}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-40 pointer-events-none" />
                 </div>
+
+                {/* Navigation arrows for desktop - only shown if multiple images */}
+                {product.images && product.images.length > 1 && (
+                  <div className="flex items-center justify-center gap-4 mt-6">
+                    <button
+                      type="button"
+                      aria-label="Previous image"
+                      className="cursor-pointer w-9 h-9 rounded-full bg-[#e5c789]/5 border border-[#e5c789]/25 hover:border-[#e5c789] hover:bg-[#e5c789] text-[#c9c4ba] hover:text-black flex items-center justify-center transition-all duration-300 text-base"
+                      onClick={() => {
+                        const current = activeImg || product.images[0];
+                        const i = product.images.indexOf(current);
+                        const prev =
+                          (i - 1 + product.images.length) %
+                          product.images.length;
+                        setActiveImg(product.images[prev]);
+                      }}
+                    >
+                      ‹
+                    </button>
+                    <span className="text-xs tracking-widest text-[#e5c789] font-medium">
+                      {product.images.indexOf(activeImg || product.images[0]) +
+                        1}{" "}
+                      / {product.images.length}
+                    </span>
+                    <button
+                      type="button"
+                      aria-label="Next image"
+                      className="cursor-pointer w-9 h-9 rounded-full bg-[#e5c789]/5 border border-[#e5c789]/25 hover:border-[#e5c789] hover:bg-[#e5c789] text-[#c9c4ba] hover:text-black flex items-center justify-center transition-all duration-300 text-base"
+                      onClick={() => {
+                        const current = activeImg || product.images[0];
+                        const i = product.images.indexOf(current);
+                        const next = (i + 1) % product.images.length;
+                        setActiveImg(product.images[next]);
+                      }}
+                    >
+                      ›
+                    </button>
+                  </div>
+                )}
               </div>
             </section>
 
@@ -172,12 +214,12 @@ const PopularItems = () => {
                   </h1>
                 </div>
                 <div className="text-2xl lg:text-3xl text-[#e5c789] font-serif font-bold whitespace-nowrap pt-1">
-                  {product.currency || "$"}{(product.price ?? 0).toFixed(2)}
+                  {`$${finalPrice.toFixed(2)}`}
                 </div>
               </div>
 
               <p className="mt-6 text-base leading-relaxed text-[#c9c4ba] max-w-xl">
-                {product.description}
+                {product.material}
               </p>
 
               {/* Size & Quantity Row */}
@@ -195,7 +237,11 @@ const PopularItems = () => {
                       style={{ colorScheme: "dark" }}
                     >
                       {product.sizes.map((s) => (
-                        <option key={s} value={s} className="bg-[#0b0b0d] text-[#f7f3eb]">
+                        <option
+                          key={s}
+                          value={s}
+                          className="bg-[#0b0b0d] text-[#f7f3eb]"
+                        >
                           {s}
                         </option>
                       ))}
@@ -246,15 +292,35 @@ const PopularItems = () => {
                 >
                   {isInCart ? (
                     <>
-                      <svg className="w-4 h-4 text-[#e5c789]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
+                      <svg
+                        className="w-4 h-4 text-[#e5c789]"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth="2"
+                          d="M5 13l4 4L19 7"
+                        />
                       </svg>
                       <span>Added to Cart</span>
                     </>
                   ) : (
                     <>
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+                      <svg
+                        className="w-4 h-4"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth="2"
+                          d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"
+                        />
                       </svg>
                       <span>Add to Cart</span>
                     </>
@@ -268,55 +334,41 @@ const PopularItems = () => {
                 )}
               </div>
 
-              {/* Accordion tabs */}
-              <div className="mt-10 border-t border-[#e5c789]/15">
-                {[
-                  {
-                    key: "details",
-                    label: "Details",
-                    value: product.details || "Premium quality craftsmanship with attention to detail.",
-                  },
-                  {
-                    key: "maintenance",
-                    label: "Maintenance",
-                    value: product.maintenance || "Store in a dry place. Clean with soft cloth. Avoid contact with chemicals.",
-                  },
-                  {
-                    key: "warranty",
-                    label: "Warranty",
-                    value: product.warranty || "1 year warranty against manufacturing defects.",
-                  },
-                  {
-                    key: "shipping",
-                    label: "Shipping",
-                    value: product.shipping || "Free shipping on orders over $100. Delivery within 5-7 business days.",
-                  },
-                ].map((t) => (
-                  <div key={t.key} className="border-b border-[#e5c789]/15">
-                    <button
-                      type="button"
-                      onClick={() => setTab((cur) => (cur === t.key ? "" : t.key))}
-                      className="cursor-pointer w-full flex items-center justify-between py-4 text-left group"
-                    >
-                      <span className="text-sm font-medium text-[#c9c4ba] group-hover:text-[#e5c789] transition-colors">
-                        {t.label}
-                      </span>
-                      <span className="text-lg text-[#e5c789] transition-transform duration-300">
-                        {tab === t.key ? "−" : "+"}
-                      </span>
-                    </button>
-
-                    <div
-                      className={`overflow-hidden transition-all duration-300 ease-in-out ${
-                        tab === t.key ? "max-h-40 pb-4" : "max-h-0"
-                      }`}
-                    >
-                      <p className="text-sm text-[#8a857d] leading-relaxed pr-6">
-                        {t.value}
-                      </p>
-                    </div>
-                  </div>
-                ))}
+              {/* Product Specifications (Real DB Data) */}
+              <div className="mt-8 rounded-2xl bg-[#0b0b0d] border border-[#e5c789]/20 p-5 sm:p-6">
+                <h3 className="text-xs uppercase tracking-[0.25em] text-[#e5c789] font-semibold mb-4 pb-3 border-b border-[#e5c789]/15">
+                  Specifications & Details
+                </h3>
+                <div className="divide-y divide-[#e5c789]/10">
+                  {[
+                    { label: "Jewelry Type", value: product?.type },
+                    { label: "Collection", value: product?.category },
+                    { label: "Material", value: product?.material },
+                    {
+                      label: "Carat Weight",
+                      value: product?.caratWeight
+                        ? `${product.caratWeight} ct`
+                        : "",
+                    },
+                    { label: "Size", value: product?.size },
+                    {
+                      label: "Availability",
+                      value: product?.inStock ? "In Stock" : "Out of Stock",
+                    },
+                  ]
+                    .filter((row) => row.value)
+                    .map((row) => (
+                      <div
+                        key={row.label}
+                        className="py-2.5 flex items-center justify-between gap-4 text-sm"
+                      >
+                        <span className="text-[#8a857d]">{row.label}</span>
+                        <span className="text-[#f7f3eb] font-medium text-right">
+                          {row.value}
+                        </span>
+                      </div>
+                    ))}
+                </div>
               </div>
             </section>
           </div>
@@ -337,6 +389,45 @@ const PopularItems = () => {
                   <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-40 pointer-events-none" />
                 </div>
               </div>
+
+              {/* Navigation arrows for mobile */}
+                {product.images && product.images.length > 1 && (
+                  <div className="flex items-center justify-center gap-4 mt-4">
+                    <button
+                      type="button"
+                      aria-label="Previous image"
+                      className="cursor-pointer w-8 h-8 rounded-full bg-[#e5c789]/5 border border-[#e5c789]/25 hover:border-[#e5c789] hover:bg-[#e5c789] text-[#c9c4ba] hover:text-black flex items-center justify-center transition-all duration-300 text-sm"
+                      onClick={() => {
+                        const current = activeImg || product.images[0];
+                        const i = product.images.indexOf(current);
+                        const prev =
+                          (i - 1 + product.images.length) %
+                          product.images.length;
+                        setActiveImg(product.images[prev]);
+                      }}
+                    >
+                      ‹
+                    </button>
+                    <span className="text-xs tracking-widest text-[#e5c789] font-medium">
+                      {product.images.indexOf(activeImg || product.images[0]) +
+                        1}{" "}
+                      / {product.images.length}
+                    </span>
+                    <button
+                      type="button"
+                      aria-label="Next image"
+                      className="cursor-pointer w-8 h-8 rounded-full bg-[#e5c789]/5 border border-[#e5c789]/25 hover:border-[#e5c789] hover:bg-[#e5c789] text-[#c9c4ba] hover:text-black flex items-center justify-center transition-all duration-300 text-sm"
+                      onClick={() => {
+                        const current = activeImg || product.images[0];
+                        const i = product.images.indexOf(current);
+                        const next = (i + 1) % product.images.length;
+                        setActiveImg(product.images[next]);
+                      }}
+                    >
+                      ›
+                    </button>
+                  </div>
+                )}
             </section>
 
             {/* Product Info - Mobile */}
@@ -349,12 +440,12 @@ const PopularItems = () => {
                   {product.name || product.title}
                 </h1>
                 <div className="text-2xl text-[#e5c789] font-serif font-bold pt-1">
-                  {product.currency || "$"}{(product.price ?? 0).toFixed(2)}
+                  {`$${finalPrice.toFixed(2)}`}
                 </div>
               </div>
 
               <p className="mt-4 text-sm leading-relaxed text-[#c9c4ba]">
-                {product.description}
+                {product.material}
               </p>
 
               {/* Size & Quantity Row */}
@@ -372,7 +463,11 @@ const PopularItems = () => {
                       style={{ colorScheme: "dark" }}
                     >
                       {product.sizes.map((s) => (
-                        <option key={s} value={s} className="bg-[#0b0b0d] text-[#f7f3eb]">
+                        <option
+                          key={s}
+                          value={s}
+                          className="bg-[#0b0b0d] text-[#f7f3eb]"
+                        >
                           {s}
                         </option>
                       ))}
@@ -423,15 +518,35 @@ const PopularItems = () => {
                 >
                   {isInCart ? (
                     <>
-                      <svg className="w-4 h-4 text-[#e5c789]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
+                      <svg
+                        className="w-4 h-4 text-[#e5c789]"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth="2"
+                          d="M5 13l4 4L19 7"
+                        />
                       </svg>
                       <span>Added to Cart</span>
                     </>
                   ) : (
                     <>
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+                      <svg
+                        className="w-4 h-4"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth="2"
+                          d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"
+                        />
                       </svg>
                       <span>Add to Cart</span>
                     </>
@@ -445,55 +560,41 @@ const PopularItems = () => {
                 )}
               </div>
 
-              {/* Accordion tabs - Mobile */}
-              <div className="mt-8 border-t border-[#e5c789]/15">
-                {[
-                  {
-                    key: "details",
-                    label: "Details",
-                    value: product.details || "Premium quality craftsmanship with attention to detail.",
-                  },
-                  {
-                    key: "maintenance",
-                    label: "Maintenance",
-                    value: product.maintenance || "Store in a dry place. Clean with soft cloth. Avoid contact with chemicals.",
-                  },
-                  {
-                    key: "warranty",
-                    label: "Warranty",
-                    value: product.warranty || "1 year warranty against manufacturing defects.",
-                  },
-                  {
-                    key: "shipping",
-                    label: "Shipping",
-                    value: product.shipping || "Free shipping on orders over $100. Delivery within 5-7 business days.",
-                  },
-                ].map((t) => (
-                  <div key={t.key} className="border-b border-[#e5c789]/15">
-                    <button
-                      type="button"
-                      onClick={() => setTab((cur) => (cur === t.key ? "" : t.key))}
-                      className="cursor-pointer w-full flex items-center justify-between py-3.5 text-left group"
-                    >
-                      <span className="text-xs font-medium text-[#c9c4ba] group-hover:text-[#e5c789] transition-colors">
-                        {t.label}
-                      </span>
-                      <span className="text-base text-[#e5c789] transition-transform duration-300">
-                        {tab === t.key ? "−" : "+"}
-                      </span>
-                    </button>
-
-                    <div
-                      className={`overflow-hidden transition-all duration-300 ease-in-out ${
-                        tab === t.key ? "max-h-40 pb-3" : "max-h-0"
-                      }`}
-                    >
-                      <p className="text-xs text-[#8a857d] leading-relaxed pr-4">
-                        {t.value}
-                      </p>
-                    </div>
-                  </div>
-                ))}
+              {/* Product Specifications - Mobile */}
+              <div className="mt-6 rounded-xl bg-[#0b0b0d] border border-[#e5c789]/20 p-4">
+                <h3 className="text-[11px] uppercase tracking-[0.2em] text-[#e5c789] font-semibold mb-3 pb-2.5 border-b border-[#e5c789]/15">
+                  Specifications & Details
+                </h3>
+                <div className="divide-y divide-[#e5c789]/10">
+                  {[
+                    { label: "Jewelry Type", value: product?.type },
+                    { label: "Collection", value: product?.category },
+                    { label: "Material", value: product?.material },
+                    {
+                      label: "Carat Weight",
+                      value: product?.caratWeight
+                        ? `${product.caratWeight} ct`
+                        : "",
+                    },
+                    { label: "Size", value: product?.size },
+                    {
+                      label: "Availability",
+                      value: product?.inStock ? "In Stock" : "Out of Stock",
+                    },
+                  ]
+                    .filter((row) => row.value)
+                    .map((row) => (
+                      <div
+                        key={row.label}
+                        className="py-2 flex items-center justify-between gap-3 text-xs"
+                      >
+                        <span className="text-[#8a857d]">{row.label}</span>
+                        <span className="text-[#f7f3eb] font-medium text-right">
+                          {row.value}
+                        </span>
+                      </div>
+                    ))}
+                </div>
               </div>
             </section>
           </div>
