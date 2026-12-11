@@ -1,25 +1,19 @@
 const BASE_URL = "http://localhost:3000/api";
 
-// Non-public (admin protected) endpoints 3
-const PROTECTED_ROUTES = [
-  { method: "POST", path: "/gems" },
-  { method: "PUT", path: "/gems" },
-  { method: "DELETE", path: "/gems" },
-  { method: "POST", path: "/jewelry" },
-  { method: "PUT", path: "/jewelry" },
-  { method: "DELETE", path: "/jewelry" },
-  { method: "POST", path: "/specs" },
-  { method: "PUT", path: "/specs" },
-  { method: "DELETE", path: "/specs" },
-];
-
 export async function apiRequest(url, options = {}) {
-  const method = (options.method || "GET").toUpperCase();
-  const isProtected = PROTECTED_ROUTES.some(
-    (route) => route.method === method && url.includes(route.path)
-  );
+  const PUBLIC_ENDPOINTS = [
+    "/auth/admin/register",
+    "/auth/admin/login",
+    "/jewelry/category",
+    "/jewelry/type",
+    "/jewelry/popular",
+  ];
 
-  // 1. Request part (attach accessToken if protected)
+  const method = (options.method || "GET").toUpperCase();
+  const isPublicEndpoint =
+    method === "GET" || PUBLIC_ENDPOINTS.some((path) => url.includes(path));
+
+  // 1. Request part (attach accessToken if not a public endpoint)
   const headers = { ...options.headers };
 
   // Set JSON header only when not sending FormData (image upload)
@@ -28,7 +22,7 @@ export async function apiRequest(url, options = {}) {
   }
 
   const token = localStorage.getItem("accessToken");
-  if (token && isProtected) {
+  if (token && !isPublicEndpoint) {
     headers.Authorization = `Bearer ${token}`;
   }
 
@@ -38,8 +32,7 @@ export async function apiRequest(url, options = {}) {
   });
 
   // 2. Response part (if 401, refresh token and retry)
-  if (response.status === 401 && isProtected && !options._retry) {
-
+  if (response.status === 401 && !isPublicEndpoint && !options._retry) {
     try {
       const refreshToken = localStorage.getItem("refreshToken");
       if (!refreshToken) throw new Error("Refresh token not found");
