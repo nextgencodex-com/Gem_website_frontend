@@ -639,7 +639,7 @@ export default function AdminPanel() {
               >
                 <span>View Gem Table</span>
                 <span className="bg-[#e5c789]/20 px-2 py-0.5 rounded-full text-[10px]">
-                  {gems.length}
+                  {gemPagination.total}
                 </span>
               </button>
             </div>
@@ -934,7 +934,7 @@ export default function AdminPanel() {
                     onClick={() => setShowTable(true)}
                     className="cursor-pointer px-5 py-3 rounded-full bg-[#141311] border border-[#e5c789]/25 hover:border-[#e5c789] text-[#e5c789] text-xs font-semibold tracking-wider uppercase transition-all"
                   >
-                    View Gem Table ({gems.length})
+                    View Gem Table ({gemPagination.total})
                   </button>
                 </div>
 
@@ -984,7 +984,7 @@ export default function AdminPanel() {
               >
                 <span>View Jewelry Table</span>
                 <span className="bg-[#e5c789]/20 px-2 py-0.5 rounded-full text-[10px]">
-                  {jewelry.length}
+                  {jewelryPagination.total}
                 </span>
               </button>
             </div>
@@ -1154,46 +1154,91 @@ export default function AdminPanel() {
                     </div>
                   </div>
 
-                  {/* 2. Materials & Custom Attributes */}
-                  <div className="p-6 rounded-2xl bg-[#141311] border border-[#e5c789]/20 space-y-4">
-                    <h3 className="text-xs uppercase tracking-widest font-semibold text-[#e5c789] flex items-center gap-2">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#e5c789]" />
-                      2. Attributes & Specifications
-                    </h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {Object.entries(jewelryData).map(([key, val]) => {
+                      if (
+                        key === "name" ||
+                        key === "type" ||
+                        key === "inStock" ||
+                        key === "isPopular"
+                      )
+                        return null;
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      {Object.entries(jewelryData).map(([key, val]) => {
-                        if (
-                          key === "name" ||
-                          key === "type" ||
-                          key === "inStock" ||
-                          key === "isPopular"
-                        )
-                          return null;
+                      const isRequired =
+                        key === "category" || key === "material";
 
-                        const isRequired =
-                          key === "category" || key === "material";
+                      // Category Dropdown
+                      if (key === "category") {
                         return (
                           <div key={key} className="space-y-1.5">
                             <label className="block text-xs uppercase tracking-wider font-medium text-[#c9c4ba]">
-                              {key.charAt(0).toUpperCase() + key.slice(1)}
-                              {isRequired && (
-                                <span className="text-[#e5c789]"> *</span>
-                              )}
+                              Category{" "}
+                              <span className="text-[#e5c789]"> *</span>
                             </label>
-                            <input
+                            <select
                               name={key}
-                              type={key === "price" ? "number" : "text"}
-                              placeholder={`Enter ${key}`}
                               value={val}
                               onChange={handleJewelryInput}
-                              className="w-full p-3 bg-black border border-[#e5c789]/25 rounded-xl text-[#f7f3eb] placeholder-[#8a857d] text-sm focus:outline-none focus:border-[#e5c789] transition-colors"
-                              required={isRequired}
-                            />
+                              className="cursor-pointer w-full p-3 bg-black border border-[#e5c789]/25 rounded-xl text-[#f7f3eb] text-sm focus:outline-none focus:border-[#e5c789] transition-colors"
+                              style={{ colorScheme: "dark" }}
+                              required
+                            >
+                              <option
+                                value=""
+                                className="bg-[#0b0b0d] text-[#8a857d]"
+                              >
+                                Select Category
+                              </option>
+                              <option
+                                value="Gifts for Her"
+                                className="bg-[#0b0b0d] text-[#f7f3eb]"
+                              >
+                                Gifts for Her
+                              </option>
+                              <option
+                                value="Gold Jewellery"
+                                className="bg-[#0b0b0d] text-[#f7f3eb]"
+                              >
+                                Gold Jewellery
+                              </option>
+                              <option
+                                value="Heart Shaped Jewellery"
+                                className="bg-[#0b0b0d] text-[#f7f3eb]"
+                              >
+                                Heart Shaped Jewellery
+                              </option>
+                              <option
+                                value="Gifts for Him"
+                                className="bg-[#0b0b0d] text-[#f7f3eb]"
+                              >
+                                Gifts for Him
+                              </option>
+                            </select>
                           </div>
                         );
-                      })}
-                    </div>
+                      }
+
+                      // Other Dynamic Fields
+                      return (
+                        <div key={key} className="space-y-1.5">
+                          <label className="block text-xs uppercase tracking-wider font-medium text-[#c9c4ba]">
+                            {key.charAt(0).toUpperCase() + key.slice(1)}
+                            {isRequired && (
+                              <span className="text-[#e5c789]"> *</span>
+                            )}
+                          </label>
+                          <input
+                            name={key}
+                            type={key === "price" ? "number" : "text"}
+                            placeholder={`Enter ${key}`}
+                            value={val}
+                            onChange={handleJewelryInput}
+                            className="w-full p-3 bg-black border border-[#e5c789]/25 rounded-xl text-[#f7f3eb] placeholder-[#8a857d] text-sm focus:outline-none focus:border-[#e5c789] transition-colors"
+                            required={isRequired}
+                          />
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
               </div>
@@ -1214,7 +1259,7 @@ export default function AdminPanel() {
                     onClick={() => setShowTable(true)}
                     className="cursor-pointer px-5 py-3 rounded-full bg-[#141311] border border-[#e5c789]/25 hover:border-[#e5c789] text-[#e5c789] text-xs font-semibold tracking-wider uppercase transition-all"
                   >
-                    View Jewelry Table ({jewelry.length})
+                    View Jewelry Table ({jewelryPagination.total})
                   </button>
                 </div>
 
@@ -1852,7 +1897,7 @@ export default function AdminPanel() {
                           name="type"
                           value={editJewelryData.type}
                           onChange={handleEditJewelryInput}
-                          className="w-full p-2.5 bg-black border border-[#e5c789]/25 rounded-lg text-[#f7f3eb] text-sm focus:outline-none focus:border-[#e5c789]"
+                          className="cursor-pointer w-full p-2.5 bg-black border border-[#e5c789]/25 rounded-lg text-[#f7f3eb] text-sm focus:outline-none focus:border-[#e5c789]"
                           style={{ colorScheme: "dark" }}
                         >
                           <option value="">Select Category Type</option>
@@ -1869,20 +1914,73 @@ export default function AdminPanel() {
                         { name: "caratWeight", label: "Carat Weight" },
                         { name: "priceRange", label: "Price Range" },
                         { name: "size", label: "Size" },
-                      ].map(({ name, label }) => (
-                        <div key={name}>
-                          <label className="block text-[11px] uppercase text-[#c9c4ba] mb-1">
-                            {label}
-                          </label>
-                          <input
-                            name={name}
-                            type="text"
-                            value={editJewelryData[name]}
-                            onChange={handleEditJewelryInput}
-                            className="w-full p-2.5 bg-black border border-[#e5c789]/25 rounded-lg text-[#f7f3eb] text-sm focus:outline-none focus:border-[#e5c789]"
-                          />
-                        </div>
-                      ))}
+                      ].map(({ name, label }) => {
+                        // Category Dropdown for Jewelry
+                        if (name === "category") {
+                          return (
+                            <div key={name}>
+                              <label className="block text-[11px] uppercase text-[#c9c4ba] mb-1">
+                                {label}
+                              </label>
+                              <select
+                                name={name}
+                                value={editJewelryData[name] || ""}
+                                onChange={handleEditJewelryInput}
+                                className="cursor-pointer w-full p-2.5 bg-black border border-[#e5c789]/25 rounded-lg text-[#f7f3eb] text-sm focus:outline-none focus:border-[#e5c789]"
+                                style={{ colorScheme: "dark" }}
+                                required
+                              >
+                                <option
+                                  value=""
+                                  className="bg-[#0b0b0d] text-[#8a857d]"
+                                >
+                                  Select Category
+                                </option>
+                                <option
+                                  value="Gifts for Her"
+                                  className="bg-[#0b0b0d] text-[#f7f3eb]"
+                                >
+                                  Gifts for Her
+                                </option>
+                                <option
+                                  value="Gold Jewellery"
+                                  className="bg-[#0b0b0d] text-[#f7f3eb]"
+                                >
+                                  Gold Jewellery
+                                </option>
+                                <option
+                                  value="Heart Shaped Jewellery"
+                                  className="bg-[#0b0b0d] text-[#f7f3eb]"
+                                >
+                                  Heart Shaped Jewellery
+                                </option>
+                                <option
+                                  value="Gifts for Him"
+                                  className="bg-[#0b0b0d] text-[#f7f3eb]"
+                                >
+                                  Gifts for Him
+                                </option>
+                              </select>
+                            </div>
+                          );
+                        }
+
+                        // Other inputs
+                        return (
+                          <div key={name}>
+                            <label className="block text-[11px] uppercase text-[#c9c4ba] mb-1">
+                              {label}
+                            </label>
+                            <input
+                              name={name}
+                              type="text"
+                              value={editJewelryData[name] || ""}
+                              onChange={handleEditJewelryInput}
+                              className="w-full p-2.5 bg-black border border-[#e5c789]/25 rounded-lg text-[#f7f3eb] text-sm focus:outline-none focus:border-[#e5c789]"
+                            />
+                          </div>
+                        );
+                      })}
                     </div>
                   </div>
                 </div>
