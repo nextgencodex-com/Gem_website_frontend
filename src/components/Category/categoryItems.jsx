@@ -2,22 +2,6 @@ import React, { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useCart } from "../cart-context"; // Adjust path as needed
 
-// Named helper to resolve image paths for other components
-export function getImageUrl(imagePath, baseUrl = "") {
-  if (!imagePath) return null;
-  if (typeof imagePath !== "string") return null;
-  // Already an absolute URL or blob
-  if (imagePath.startsWith("http") || imagePath.startsWith("blob:")) {
-    return imagePath;
-  }
-  // Absolute path from public folder
-  if (imagePath.startsWith("/")) {
-    return imagePath;
-  }
-  // Otherwise return as-is (relative path)
-  return imagePath;
-}
-
 const CategoryItems = () => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -54,7 +38,7 @@ const CategoryItems = () => {
       const cartItem = {
         id: `category-${product.id}`,
         title: product.name || product.title,
-        price: finalPrice,
+        price: Math.round(Number(product.priceRange)),
         currency: product.currency ?? "$",
         image: product.images?.[0] || product.image,
         size: size || null,
@@ -73,19 +57,6 @@ const CategoryItems = () => {
       }, 3000);
     }
   };
-
-  const getNumericPrice = (product) => {
-    if (product?.price) return Number(product.price);
-    const nums = String(product?.priceRange || "")
-      .replace(/,/g, "")
-      .match(/\d+(\.\d+)?/g);
-    if (!nums) return 0;
-    return nums.length > 1
-      ? (Number(nums[0]) + Number(nums[1])) / 2
-      : Number(nums[0]);
-  };
-
-  const finalPrice = getNumericPrice(product);
 
   if (!product) {
     return (
@@ -233,7 +204,7 @@ const CategoryItems = () => {
                   </h1>
                 </div>
                 <div className="text-2xl lg:text-3xl text-[#e5c789] font-serif font-bold whitespace-nowrap pt-1">
-                  {`$${finalPrice.toFixed(2)}`}
+                  {`$${Number(Number(product.priceRange).toFixed(2))}`}
                 </div>
               </div>
 
@@ -460,7 +431,7 @@ const CategoryItems = () => {
                   {product.name || product.title}
                 </h1>
                 <div className="text-2xl text-[#e5c789] font-serif font-bold pt-1">
-                  {`$${finalPrice.toFixed(2)}`}
+                  {`$${Number(Number(product.priceRange).toFixed(2))}`}
                 </div>
               </div>
 

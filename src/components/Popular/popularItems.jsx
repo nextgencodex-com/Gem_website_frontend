@@ -38,7 +38,7 @@ const PopularItems = () => {
       const cartItem = {
         id: `popular-${product.id}`,
         title: product.name || product.title,
-        price: finalPrice,
+        price: Math.round(Number(product.priceRange)),
         currency: product.currency ?? "$",
         image: product.images?.[0] || product.image,
         size: size || null,
@@ -57,19 +57,6 @@ const PopularItems = () => {
       }, 3000);
     }
   };
-
-  const getNumericPrice = (product) => {
-    if (product?.price) return Number(product.price);
-    const nums = String(product?.priceRange || "")
-      .replace(/,/g, "")
-      .match(/\d+(\.\d+)?/g);
-    if (!nums) return 0;
-    return nums.length > 1
-      ? (Number(nums[0]) + Number(nums[1])) / 2
-      : Number(nums[0]);
-  };
-
-  const finalPrice = getNumericPrice(product);
 
   if (!product) {
     return (
@@ -214,7 +201,7 @@ const PopularItems = () => {
                   </h1>
                 </div>
                 <div className="text-2xl lg:text-3xl text-[#e5c789] font-serif font-bold whitespace-nowrap pt-1">
-                  {`$${finalPrice.toFixed(2)}`}
+                  {`$${Number(Number(product.priceRange).toFixed(2))}`}
                 </div>
               </div>
 
@@ -440,7 +427,7 @@ const PopularItems = () => {
                   {product.name || product.title}
                 </h1>
                 <div className="text-2xl text-[#e5c789] font-serif font-bold pt-1">
-                  {`$${finalPrice.toFixed(2)}`}
+                  {`$${Number(Number(product.priceRange).toFixed(2))}`}
                 </div>
               </div>
 

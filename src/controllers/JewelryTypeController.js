@@ -18,7 +18,9 @@ class JewelryTypeController {
   }
 
   async fetchJewelryTypesPaginated(page = 1, limit = 10) {
-    const result = await apiRequest(`/jewelry-types?page=${page}&limit=${limit}`);
+    const result = await apiRequest(
+      `/jewelry-types?page=${page}&limit=${limit}`,
+    );
     return {
       types: result.data,
       pagination: result.pagination,
@@ -46,6 +48,11 @@ class JewelryTypeController {
       method: "DELETE",
     });
     return result;
+  }
+
+  async fetchJewelryTypeNames() {
+    const result = await apiRequest("/jewelry-types/names");
+    return result.data || [];
   }
 }
 

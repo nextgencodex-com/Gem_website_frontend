@@ -26,6 +26,9 @@ const GiftsDetails = () => {
     }
   }, [productData, navigate]);
 
+  console.log(product)
+
+
   // Check if product is already in cart
   const isInCart =
     product &&
@@ -38,7 +41,7 @@ const GiftsDetails = () => {
       const cartItem = {
         id: `gift-${product.id}`,
         title: product.name,
-        price: finalPrice,
+        price: Math.round(Number(product.priceRange)),
         currency: product.currency ?? "$",
         image: product.images?.[0] || product.image,
         size: size || null,
@@ -57,19 +60,6 @@ const GiftsDetails = () => {
       }, 3000);
     }
   };
-
-  const getNumericPrice = (product) => {
-    if (product?.price) return Number(product.price);
-    const nums = String(product?.priceRange || "")
-      .replace(/,/g, "")
-      .match(/\d+(\.\d+)?/g);
-    if (!nums) return 0;
-    return nums.length > 1
-      ? (Number(nums[0]) + Number(nums[1])) / 2
-      : Number(nums[0]);
-  };
-
-  const finalPrice = getNumericPrice(product);
 
   if (!product) {
     return (
@@ -214,7 +204,7 @@ const GiftsDetails = () => {
                   </h1>
                 </div>
                 <div className="text-2xl lg:text-3xl text-[#e5c789] font-serif font-bold whitespace-nowrap pt-1">
-                  {`$${finalPrice.toFixed(2)}`}
+                  {`$${Number(Number(product.priceRange).toFixed(2))}`}
                 </div>
               </div>
 
@@ -441,7 +431,7 @@ const GiftsDetails = () => {
                   {product.name}
                 </h1>
                 <div className="text-2xl text-[#e5c789] font-serif font-bold pt-1">
-                  {`$${finalPrice.toFixed(2)}`}
+                  {`$${Number(Number(product.priceRange).toFixed(2))}`}
                 </div>
               </div>
 

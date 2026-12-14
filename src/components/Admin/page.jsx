@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Pencil, Trash2 } from "lucide-react";
 import GemsController from "../../controllers/GemController";
 import JewelryController from "../../controllers/JewelryController";
+import JewelryTypeController from "../../controllers/JewelryTypeController";
 import { useNavigate } from "react-router-dom";
 import SyncLoader from "../SyncLoader";
 import { useToast } from "../Custom Alert/LuxuryToast";
@@ -13,6 +14,7 @@ export default function AdminPanel() {
   // Initialize controllers
   const gemsController = new GemsController();
   const jewelryController = new JewelryController();
+  const jewelryTypeController = new JewelryTypeController();
 
   // State management
   const [gemImage, setGemImage] = useState(null);
@@ -63,6 +65,8 @@ export default function AdminPanel() {
   const [editJewelryImages, setEditJewelryImages] = useState([]);
   const [editJewelryImageFiles, setEditJewelryImageFiles] = useState([]);
 
+  const [jewelryTypes, setJewelryTypes] = useState([]);
+
   // for custom alert
   const { showToast } = useToast();
   const [deleteModal, setDeleteModal] = useState({
@@ -74,7 +78,17 @@ export default function AdminPanel() {
   // Load data when component mounts
   useEffect(() => {
     loadInitialData();
+    loadJewelryTypes();
   }, []);
+
+  const loadJewelryTypes = async () => {
+    try {
+      const data = await jewelryTypeController.fetchJewelryTypeNames();
+      setJewelryTypes(data || []);
+    } catch (err) {
+      console.error("Failed to load jewelry types:", err);
+    }
+  };
 
   // Load initial data
   const loadInitialData = async () => {
@@ -1105,15 +1119,15 @@ export default function AdminPanel() {
 
                 {/* RIGHT COLUMN: Jewelry Specifications (7 Columns) */}
                 <div className="lg:col-span-7 space-y-6">
-                  {/* 1. Core Identification */}
-                  <div className="p-6 rounded-2xl bg-[#141311] border border-[#e5c789]/20 space-y-4">
+                  {/* 1. Primary Details Card (Dynamic Category Types) */}
+                  <div className="p-6 rounded-2xl bg-[#141311] border border-[#e5c789]/20 space-y-4 shadow-xl">
                     <h3 className="text-xs uppercase tracking-widest font-semibold text-[#e5c789] flex items-center gap-2">
                       <span className="w-1.5 h-1.5 rounded-full bg-[#e5c789]" />
                       1. Primary Details
                     </h3>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      {/* Name */}
+                      {/* Jewelry Title */}
                       <div className="space-y-1.5">
                         <label className="block text-xs uppercase tracking-wider font-medium text-[#c9c4ba]">
                           Jewelry Title{" "}
@@ -1130,7 +1144,7 @@ export default function AdminPanel() {
                         />
                       </div>
 
-                      {/* Type Dropdown */}
+                      {/* Dynamic Category Type Dropdown */}
                       <div className="space-y-1.5">
                         <label className="block text-xs uppercase tracking-wider font-medium text-[#c9c4ba]">
                           Category Type{" "}
@@ -1144,101 +1158,123 @@ export default function AdminPanel() {
                           style={{ colorScheme: "dark" }}
                           required
                         >
-                          <option value="">Select Category Type</option>
-                          <option value="Ring">Ring</option>
-                          <option value="Necklace">Necklace</option>
-                          <option value="Earrings">Earrings</option>
-                          <option value="Bracelet">Bracelet</option>
+                          <option
+                            value=""
+                            className="bg-[#0b0b0d] text-[#8a857d]"
+                          >
+                            Select Category Type
+                          </option>
+                          {jewelryTypes.map((t, idx) => {
+                            const val =
+                              typeof t === "string" ? t : t.name || t.type;
+                            return (
+                              <option
+                                key={t._id || t.id || idx}
+                                value={val}
+                                className="bg-[#0b0b0d] text-[#f7f3eb]"
+                              >
+                                {val}
+                              </option>
+                            );
+                          })}
                         </select>
                       </div>
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {Object.entries(jewelryData).map(([key, val]) => {
-                      if (
-                        key === "name" ||
-                        key === "type" ||
-                        key === "inStock" ||
-                        key === "isPopular"
-                      )
-                        return null;
+                  {/* 2. Attributes & Specifications Card (Card එකක් විදියට wrap කළා) */}
+                  <div className="p-6 rounded-2xl bg-[#141311] border border-[#e5c789]/20 space-y-4 shadow-xl">
+                    <h3 className="text-xs uppercase tracking-widest font-semibold text-[#e5c789] flex items-center gap-2">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#e5c789]" />
+                      2. Attributes & Specifications
+                    </h3>
 
-                      const isRequired =
-                        key === "category" || key === "material";
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {Object.entries(jewelryData).map(([key, val]) => {
+                        if (
+                          key === "name" ||
+                          key === "type" ||
+                          key === "inStock" ||
+                          key === "isPopular"
+                        )
+                          return null;
 
-                      // Category Dropdown
-                      if (key === "category") {
+                        const isRequired =
+                          key === "category" || key === "material";
+
+                        // Curated Category Dropdown
+                        if (key === "category") {
+                          return (
+                            <div key={key} className="space-y-1.5">
+                              <label className="block text-xs uppercase tracking-wider font-medium text-[#c9c4ba]">
+                                Category{" "}
+                                <span className="text-[#e5c789]">*</span>
+                              </label>
+                              <select
+                                name={key}
+                                value={val}
+                                onChange={handleJewelryInput}
+                                className="cursor-pointer w-full p-3 bg-black border border-[#e5c789]/25 rounded-xl text-[#f7f3eb] text-sm focus:outline-none focus:border-[#e5c789] transition-colors"
+                                style={{ colorScheme: "dark" }}
+                                required
+                              >
+                                <option
+                                  value=""
+                                  className="bg-[#0b0b0d] text-[#8a857d]"
+                                >
+                                  Select Category
+                                </option>
+                                <option
+                                  value="Gifts for Her"
+                                  className="bg-[#0b0b0d] text-[#f7f3eb]"
+                                >
+                                  Gifts for Her
+                                </option>
+                                <option
+                                  value="Gold Jewellery"
+                                  className="bg-[#0b0b0d] text-[#f7f3eb]"
+                                >
+                                  Gold Jewellery
+                                </option>
+                                <option
+                                  value="Heart Shaped Jewellery"
+                                  className="bg-[#0b0b0d] text-[#f7f3eb]"
+                                >
+                                  Heart Shaped Jewellery
+                                </option>
+                                <option
+                                  value="Gifts for Him"
+                                  className="bg-[#0b0b0d] text-[#f7f3eb]"
+                                >
+                                  Gifts for Him
+                                </option>
+                              </select>
+                            </div>
+                          );
+                        }
+
+                        // Other Dynamic Fields (Material, CaratWeight, PriceRange, Size, etc.)
                         return (
                           <div key={key} className="space-y-1.5">
                             <label className="block text-xs uppercase tracking-wider font-medium text-[#c9c4ba]">
-                              Category{" "}
-                              <span className="text-[#e5c789]"> *</span>
+                              {key.charAt(0).toUpperCase() + key.slice(1)}
+                              {isRequired && (
+                                <span className="text-[#e5c789]"> *</span>
+                              )}
                             </label>
-                            <select
+                            <input
                               name={key}
+                              type={key === "price" ? "number" : "text"}
+                              placeholder={`Enter ${key}`}
                               value={val}
                               onChange={handleJewelryInput}
-                              className="cursor-pointer w-full p-3 bg-black border border-[#e5c789]/25 rounded-xl text-[#f7f3eb] text-sm focus:outline-none focus:border-[#e5c789] transition-colors"
-                              style={{ colorScheme: "dark" }}
-                              required
-                            >
-                              <option
-                                value=""
-                                className="bg-[#0b0b0d] text-[#8a857d]"
-                              >
-                                Select Category
-                              </option>
-                              <option
-                                value="Gifts for Her"
-                                className="bg-[#0b0b0d] text-[#f7f3eb]"
-                              >
-                                Gifts for Her
-                              </option>
-                              <option
-                                value="Gold Jewellery"
-                                className="bg-[#0b0b0d] text-[#f7f3eb]"
-                              >
-                                Gold Jewellery
-                              </option>
-                              <option
-                                value="Heart Shaped Jewellery"
-                                className="bg-[#0b0b0d] text-[#f7f3eb]"
-                              >
-                                Heart Shaped Jewellery
-                              </option>
-                              <option
-                                value="Gifts for Him"
-                                className="bg-[#0b0b0d] text-[#f7f3eb]"
-                              >
-                                Gifts for Him
-                              </option>
-                            </select>
+                              className="w-full p-3 bg-black border border-[#e5c789]/25 rounded-xl text-[#f7f3eb] placeholder-[#8a857d] text-sm focus:outline-none focus:border-[#e5c789] transition-colors"
+                              required={isRequired}
+                            />
                           </div>
                         );
-                      }
-
-                      // Other Dynamic Fields
-                      return (
-                        <div key={key} className="space-y-1.5">
-                          <label className="block text-xs uppercase tracking-wider font-medium text-[#c9c4ba]">
-                            {key.charAt(0).toUpperCase() + key.slice(1)}
-                            {isRequired && (
-                              <span className="text-[#e5c789]"> *</span>
-                            )}
-                          </label>
-                          <input
-                            name={key}
-                            type={key === "price" ? "number" : "text"}
-                            placeholder={`Enter ${key}`}
-                            value={val}
-                            onChange={handleJewelryInput}
-                            className="w-full p-3 bg-black border border-[#e5c789]/25 rounded-xl text-[#f7f3eb] placeholder-[#8a857d] text-sm focus:outline-none focus:border-[#e5c789] transition-colors"
-                            required={isRequired}
-                          />
-                        </div>
-                      );
-                    })}
+                      })}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -1876,6 +1912,7 @@ export default function AdminPanel() {
                   {/* Right: Fields */}
                   <div className="md:col-span-7 space-y-4">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {/* Jewelry Title */}
                       <div>
                         <label className="block text-[11px] uppercase text-[#c9c4ba] mb-1">
                           Jewelry Title *
@@ -1889,6 +1926,7 @@ export default function AdminPanel() {
                         />
                       </div>
 
+                      {/* Dynamic Category Type Dropdown (Backend Types වලින් load වෙනවා) */}
                       <div>
                         <label className="block text-[11px] uppercase text-[#c9c4ba] mb-1">
                           Category Type *
@@ -1899,12 +1937,27 @@ export default function AdminPanel() {
                           onChange={handleEditJewelryInput}
                           className="cursor-pointer w-full p-2.5 bg-black border border-[#e5c789]/25 rounded-lg text-[#f7f3eb] text-sm focus:outline-none focus:border-[#e5c789]"
                           style={{ colorScheme: "dark" }}
+                          required
                         >
-                          <option value="">Select Category Type</option>
-                          <option value="Ring">Ring</option>
-                          <option value="Necklace">Necklace</option>
-                          <option value="Earrings">Earrings</option>
-                          <option value="Bracelet">Bracelet</option>
+                          <option
+                            value=""
+                            className="bg-[#0b0b0d] text-[#8a857d]"
+                          >
+                            Select Category Type
+                          </option>
+                          {jewelryTypes.map((t, idx) => {
+                            const val =
+                              typeof t === "string" ? t : t.name || t.type;
+                            return (
+                              <option
+                                key={t._id || t.id || idx}
+                                value={val}
+                                className="bg-[#0b0b0d] text-[#f7f3eb]"
+                              >
+                                {val}
+                              </option>
+                            );
+                          })}
                         </select>
                       </div>
 
