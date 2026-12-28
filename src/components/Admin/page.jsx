@@ -204,7 +204,11 @@ export default function AdminPanel() {
   // Add gem with validation (updated)
   const addGem = async () => {
     // Validate data first
-    const validationErrors = gemsController.validateGemData(gemData);
+    const validationErrors = gemsController.validateGemData(
+      gemData,
+      gemImageFile,
+      true,
+    );
     if (validationErrors.length > 0) {
       showToast("Validation errors:\n" + validationErrors.join("\n"), "error");
       return;
@@ -226,8 +230,13 @@ export default function AdminPanel() {
 
   // Add jewelry using API
   const addJewelry = async () => {
-    if (jewelryImageFiles.length === 0) {
-      showToast("Please select at least one image for the jewelry.", "error");
+    const validationErrors = jewelryController.validateJewelryData(
+      jewelryData,
+      jewelryImageFiles,
+      [],
+    );
+    if (validationErrors.length > 0) {
+      showToast("Validation errors:\n" + validationErrors.join("\n"), "error");
       return;
     }
     try {
@@ -364,7 +373,11 @@ export default function AdminPanel() {
 
   const updateGem = async (e) => {
     e.preventDefault();
-    const validationErrors = gemsController.validateGemData(editGemData);
+    const validationErrors = gemsController.validateGemData(
+      editGemData,
+      editGemImageFile,
+      false,
+    );
     if (validationErrors.length > 0) {
       showToast("Validation errors:\n" + validationErrors.join("\n"), "error");
       return;
@@ -441,7 +454,11 @@ export default function AdminPanel() {
 
   const updateJewelry = async (e) => {
     e.preventDefault();
-    const errors = jewelryController.validateJewelryData(editJewelryData);
+    const errors = jewelryController.validateJewelryData(
+      editJewelryData,
+      editJewelryImageFiles,
+      editJewelryImages,
+    );
     if (errors.length > 0) {
       showToast("Validation errors:\n" + errors.join("\n"), "error");
       return;

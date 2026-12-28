@@ -55,20 +55,67 @@ class JewelryController {
     return String(value);
   }
 
-  validateJewelryData(jewelryData) {
+  // Validates jewelry form data & images
+  validateJewelryData(jewelryData, imageFiles = [], existingImages = null) {
     const errors = [];
-    if (!jewelryData.name || !jewelryData.name.trim()) {
-      errors.push("Jewelry title is required");
+    const textRegex = /^[a-zA-Z0-9\s\-&'().,/]+$/;
+    const priceRangeRegex = /^\$?\s*\d[\d,.]*(\s*-\s*\$?\s*\d[\d,.]*)?$/;
+
+    if (!jewelryData.name || jewelryData.name.trim().length < 2) {
+      errors.push("Jewelry title must be at least 2 characters");
+    } else if (!textRegex.test(jewelryData.name.trim())) {
+      errors.push("Jewelry title contains invalid characters");
     }
+
     if (!jewelryData.type || !jewelryData.type.trim()) {
       errors.push("Category type is required");
     }
-    if (!jewelryData.category || !jewelryData.category.trim()) {
+
+    if (!jewelryData.category || jewelryData.category.trim().length < 2) {
       errors.push("Category is required");
     }
-    if (!jewelryData.material || !jewelryData.material.trim()) {
+
+    if (!jewelryData.material || jewelryData.material.trim().length < 2) {
       errors.push("Material is required");
     }
+
+    if (
+      jewelryData.caratWeight !== "" &&
+      jewelryData.caratWeight !== undefined &&
+      (isNaN(jewelryData.caratWeight) || Number(jewelryData.caratWeight) <= 0)
+    ) {
+      errors.push("Carat weight must be greater than 0");
+    }
+
+    if (
+      jewelryData.priceRange &&
+      !priceRangeRegex.test(jewelryData.priceRange.trim())
+    ) {
+      errors.push("Price range must be valid (e.g. $750 - $1,100 or $500)");
+    }
+
+    // Image checks (count + type + 10MB max)
+    if (existingImages !== null) {
+      const totalImages = existingImages.length + imageFiles.length;
+      if (totalImages === 0) {
+        errors.push("At least one jewelry image is required");
+      } else if (totalImages > 10) {
+        errors.push("Maximum 10 images allowed");
+      }
+    }
+
+    const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+    for (const file of imageFiles) {
+      if (!allowedTypes.includes(file.type)) {
+        errors.push("All images must be PNG, JPG, or WEBP");
+        break;
+      }
+      if (file.size > 10 * 1024 * 1024) {
+        errors.push("Each image must be under 10MB");
+        break;
+      }
+    }
+
     return errors;
   }
 

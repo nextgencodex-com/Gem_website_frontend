@@ -26,21 +26,76 @@ class GemController {
     };
   }
 
-  // Validates the gem data and returns an array of error messages if any validation fails
-  validateGemData(gemData) {
+  // Validates gem form data & optional image file
+  validateGemData(gemData, imageFile = null, requireImage = false) {
     const errors = [];
+    const textRegex = /^[a-zA-Z0-9\s\-&'().,/]+$/;
 
-    if (!gemData.name || !gemData.name.trim()) {
-      errors.push("Gem name is required");
+    if (!gemData.name || gemData.name.trim().length < 2) {
+      errors.push("Gem name must be at least 2 characters");
+    } else if (!textRegex.test(gemData.name.trim())) {
+      errors.push("Gem name contains invalid characters");
     }
-    if (!gemData.category || !gemData.category.trim()) {
+
+    if (!gemData.category || gemData.category.trim().length < 2) {
       errors.push("Category is required");
     }
-    if (gemData.price !== "" && Number(gemData.price) < 0) {
-      errors.push("Price cannot be negative");
+
+    if (
+      gemData.certificateNumber &&
+      !/^[a-zA-Z0-9\-/]+$/.test(gemData.certificateNumber.trim())
+    ) {
+      errors.push(
+        "Certificate number can only contain letters, numbers, '-' or '/'",
+      );
     }
-    if (gemData.caratWeight !== "" && Number(gemData.caratWeight) < 0) {
-      errors.push("Carat weight cannot be negative");
+
+    if (
+      gemData.price !== "" &&
+      (isNaN(gemData.price) || Number(gemData.price) <= 0)
+    ) {
+      errors.push("Price must be greater than 0");
+    }
+
+    if (
+      gemData.caratWeight !== "" &&
+      (isNaN(gemData.caratWeight) || Number(gemData.caratWeight) <= 0)
+    ) {
+      errors.push("Carat weight must be greater than 0");
+    }
+
+    if (
+      gemData.hardness !== "" &&
+      (isNaN(gemData.hardness) ||
+        Number(gemData.hardness) < 1 ||
+        Number(gemData.hardness) > 10)
+    ) {
+      errors.push("Mohs hardness must be between 1 and 10");
+    }
+
+    if (gemData.dimensions) {
+      ["length", "width", "depth"].forEach((dim) => {
+        const val = gemData.dimensions[dim];
+        if (
+          val !== "" &&
+          val !== undefined &&
+          (isNaN(val) || Number(val) <= 0)
+        ) {
+          errors.push(`Dimension ${dim} must be greater than 0`);
+        }
+      });
+    }
+
+    // Image validation (PNG/JPG/WEBP, max 10MB)
+    if (requireImage && !imageFile) {
+      errors.push("Gemstone image is required");
+    } else if (imageFile) {
+      const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+      if (!allowedTypes.includes(imageFile.type)) {
+        errors.push("Image must be PNG, JPG, or WEBP");
+      } else if (imageFile.size > 10 * 1024 * 1024) {
+        errors.push("Image size must be under 10MB");
+      }
     }
 
     return errors;

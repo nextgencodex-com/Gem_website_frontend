@@ -97,11 +97,10 @@ export default function AddJewelrySpecs() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!selectedType || specs.length === 0) {
-      setStatusMessage({
-        type: "error",
-        text: "Please select a jewelry type and add at least one specification.",
-      });
+    
+    const errors = specController.validateSpecData(selectedType, specs);
+    if (errors.length > 0) {
+      showToast("Validation errors:\n" + errors.join("\n"), "error");
       return;
     }
 
@@ -142,7 +141,13 @@ export default function AddJewelrySpecs() {
   };
 
   const handleAddEditSpec = () => {
-    if (!editSpecName.trim() || !editSpecValue.trim()) return;
+    
+    const errors = specController.validateSpecEntry(specName, specValue, specs);
+    if (errors.length > 0) {
+      showToast(errors.join("\n"), "error");
+      return;
+    }
+
     setEditSpecs((prev) => [
       ...prev,
       { name: editSpecName.trim(), value: editSpecValue.trim() },
@@ -153,8 +158,10 @@ export default function AddJewelrySpecs() {
 
   const handleUpdateSubmit = async (e) => {
     e.preventDefault();
-    if (editSpecs.length === 0) {
-      showToast("At least one specification is required.", "error");
+    
+    const errors = specController.validateSpecData(editingDoc?.type, editSpecs);
+    if (errors.length > 0) {
+      showToast("Validation errors:\n" + errors.join("\n"), "error");
       return;
     }
 

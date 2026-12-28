@@ -64,8 +64,15 @@ export default function AddJewelryType() {
   // Handle form submission for adding a new jewelry type
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!type.trim() || !description.trim() || !imageFile) {
-      showToast("Please fill all fields and select an image.", "error");
+
+    const errors = jewelryTypeController.validateJewelryTypeData(
+      type,
+      description,
+      imageFile,
+      true, // image is required for create
+    );
+    if (errors.length > 0) {
+      showToast("Validation errors:\n" + errors.join("\n"), "error");
       return;
     }
 
@@ -104,8 +111,15 @@ export default function AddJewelryType() {
   // Handle form submission for updating an existing jewelry type
   const handleUpdateSubmit = async (e) => {
     e.preventDefault();
-    if (!editName.trim() || !editDescription.trim()) {
-      showToast("Please fill all fields.", "error");
+
+    const errors = jewelryTypeController.validateJewelryTypeData(
+      editName,
+      editDescription,
+      editImageFile,
+      false, // image is optional for update
+    );
+    if (errors.length > 0) {
+      showToast("Validation errors:\n" + errors.join("\n"), "error");
       return;
     }
 

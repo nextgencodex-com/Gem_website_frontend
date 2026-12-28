@@ -54,6 +54,40 @@ class JewelryTypeController {
     const result = await apiRequest("/jewelry-types/names");
     return result.data || [];
   }
+
+  // Validate jewelry type form data & image
+  validateJewelryTypeData(
+    name,
+    description,
+    imageFile = null,
+    requireImage = false,
+  ) {
+    const errors = [];
+    const textRegex = /^[a-zA-Z0-9\s\-&'().,/]+$/;
+
+    if (!name || name.trim().length < 2) {
+      errors.push("Jewelry type name must be at least 2 characters");
+    } else if (!textRegex.test(name.trim())) {
+      errors.push("Jewelry type name contains invalid characters");
+    }
+
+    if (!description || description.trim().length < 5) {
+      errors.push("Description must be at least 5 characters");
+    }
+
+    if (requireImage && !imageFile) {
+      errors.push("Category cover image is required");
+    } else if (imageFile) {
+      const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+      if (!allowedTypes.includes(imageFile.type)) {
+        errors.push("Image must be PNG, JPG, or WEBP");
+      } else if (imageFile.size > 10 * 1024 * 1024) {
+        errors.push("Image size must be under 10MB");
+      }
+    }
+
+    return errors;
+  }
 }
 
 export default JewelryTypeController;

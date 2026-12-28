@@ -36,6 +36,51 @@ class SpecController {
     });
     return result;
   }
+
+  // Validate a single spec item before adding to list
+  validateSpecEntry(name, value, existingSpecs = []) {
+    const errors = [];
+    const textRegex = /^[a-zA-Z0-9\s\-&'().,/]+$/;
+
+    if (!name || name.trim().length < 2) {
+      errors.push("Spec name must be at least 2 characters");
+    } else if (!textRegex.test(name.trim())) {
+      errors.push("Spec name contains invalid characters");
+    }
+
+    if (!value || !value.trim()) {
+      errors.push("Spec value is required");
+    }
+
+    const isDuplicate = existingSpecs.some(
+      (s) => s.name.trim().toLowerCase() === name.trim().toLowerCase(),
+    );
+    if (isDuplicate) {
+      errors.push(`Spec '${name.trim()}' already added in the list`);
+    }
+
+    return errors;
+  }
+
+  // Validate the full specifications list before saving/updating
+  validateSpecData(type, specs = []) {
+    const errors = [];
+
+    if (!type || !type.trim()) {
+      errors.push("Please select a jewelry type");
+    }
+
+    if (!Array.isArray(specs) || specs.length === 0) {
+      errors.push("At least one specification entry is required");
+    } else {
+      const hasInvalid = specs.some((s) => !s.name?.trim() || !s.value?.trim());
+      if (hasInvalid) {
+        errors.push("All specifications must have a valid name and value");
+      }
+    }
+
+    return errors;
+  }
 }
 
 export default SpecController;
