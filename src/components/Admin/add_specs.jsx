@@ -81,7 +81,12 @@ export default function AddJewelrySpecs() {
   };
 
   const handleAddSpec = () => {
-    if (!specName.trim() || !specValue.trim()) return;
+    const errors = specController.validateSpecEntry(specName, specValue, specs);
+    if (errors.length > 0) {
+      showToast(errors.join("\n"), "error");
+      return;
+    }
+
     setSpecs((prev) => [
       ...prev,
       { name: specName.trim(), value: specValue.trim() },
@@ -97,7 +102,7 @@ export default function AddJewelrySpecs() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
+
     const errors = specController.validateSpecData(selectedType, specs);
     if (errors.length > 0) {
       showToast("Validation errors:\n" + errors.join("\n"), "error");
@@ -109,17 +114,14 @@ export default function AddJewelrySpecs() {
 
     try {
       await specController.saveSpecs(selectedType, specs);
-      setStatusMessage({
-        type: "success",
-        text: `Specifications for ${selectedType} saved successfully!`,
-      });
+      showToast(
+        `Specifications for ${selectedType} saved successfully!`,
+        "success",
+      );
       resetSpecForm();
       await fetchAllSpecs(1);
     } catch (err) {
-      setStatusMessage({
-        type: "error",
-        text: err.message || "Failed to save specifications.",
-      });
+      showToast("Error saving specifications: " + err.message, "error");
     } finally {
       setIsLoading(false);
     }
@@ -141,8 +143,11 @@ export default function AddJewelrySpecs() {
   };
 
   const handleAddEditSpec = () => {
-    
-    const errors = specController.validateSpecEntry(specName, specValue, specs);
+    const errors = specController.validateSpecEntry(
+      editSpecName,
+      editSpecValue,
+      editSpecs,
+    );
     if (errors.length > 0) {
       showToast(errors.join("\n"), "error");
       return;
@@ -158,7 +163,7 @@ export default function AddJewelrySpecs() {
 
   const handleUpdateSubmit = async (e) => {
     e.preventDefault();
-    
+
     const errors = specController.validateSpecData(editingDoc?.type, editSpecs);
     if (errors.length > 0) {
       showToast("Validation errors:\n" + errors.join("\n"), "error");
@@ -188,7 +193,7 @@ export default function AddJewelrySpecs() {
 
   const confirmDelete = async () => {
     const id = deleteSpecId;
-    setDeleteSpecId(null); 
+    setDeleteSpecId(null);
     if (!id) return;
 
     try {
@@ -717,7 +722,6 @@ export default function AddJewelrySpecs() {
 
       {/* Luxury Compact Gem Burst Loader */}
       <SyncLoader isLoading={isLoading} />
-      
     </div>
   );
 }
